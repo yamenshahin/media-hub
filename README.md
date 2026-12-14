@@ -6,17 +6,11 @@
 [![ACF Pro](https://img.shields.io/badge/ACF_Pro-00E6A1?style=flat-square&logo=wordpress&logoColor=black)](https://www.advancedcustomfields.com/)
 [![JavaScript](https://img.shields.io/badge/JavaScript_ES6%2B-F7DF1E?style=flat-square&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
-[![CSS3](https://img.shields.io/badge/CSS3_Logical_RTL%2FLTR-1572B6?style=flat-square&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_logical_properties_and_values)
-[![MySQL](https://img.shields.io/badge/MySQL_8-4479A1?style=flat-square&logo=mysql&logoColor=white)](https://www.mysql.com/)
-[![LiteSpeed](https://img.shields.io/badge/LiteSpeed-2C5AA0?style=flat-square&logo=litespeed&logoColor=white)](https://www.litespeedtech.com/)
-[![Nginx](https://img.shields.io/badge/Nginx-009639?style=flat-square&logo=nginx&logoColor=white)](https://nginx.org/)
-[![Cloudflare](https://img.shields.io/badge/Cloudflare-F38020?style=flat-square&logo=cloudflare&logoColor=white)](https://www.cloudflare.com/)
-[![Rank Math SEO](https://img.shields.io/badge/Rank_Math_SEO-6941C6?style=flat-square&logo=wordpress&logoColor=white)](https://rankmath.com/)
+[![CSS3](https://img.shields.io/badge/CSS3_(RTL_%2F_LTR)-663399?style=flat-square&logo=css&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_logical_properties_and_values)
 [![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![npm](https://img.shields.io/badge/npm-CB3837?style=flat-square&logo=npm&logoColor=white)](https://www.npmjs.com/)
 [![WP-CLI](https://img.shields.io/badge/WP_CLI-000000?style=flat-square&logo=wordpress&logoColor=white)](https://wp-cli.org/)
-[![GNU Gettext](https://img.shields.io/badge/i18n_Gettext_(.po%2F.mo)-0F766E?style=flat-square)](https://www.gnu.org/software/gettext/)
-[![Git](https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white)](https://git-scm.com/)
+[![GNU Gettext](https://img.shields.io/badge/Gettext_i18n-A42E2B?style=flat-square&logo=gnu&logoColor=white)](https://www.gnu.org/software/gettext/)
 
 A zero-bloat, standalone Arabic-first (`RTL` / `LTR`) WordPress theme engineered for a B2B media, public relations, and digital marketing hub. Built directly on semantic PHP 8.2+ templates, **ACF Pro (`acf-json/`)**, and **Tailwind CSS v4** — with no parent theme and no page-builder runtime overhead.
 
@@ -26,13 +20,12 @@ A zero-bloat, standalone Arabic-first (`RTL` / `LTR`) WordPress theme engineered
 
 | Layer | Stack | Notes |
 | :--- | :--- | :--- |
-| **CMS & Runtime** | WordPress `7.x` · PHP `8.2+` / `8.3` | Standalone theme (no parent theme, no page-builder plugins). |
-| **Custom Fields & Schema** | ACF Pro (`acf-json/`) | Field groups, custom post types, and taxonomies version-controlled in `acf-json/`. |
+| **Theme Runtime** | WordPress `7.x` · PHP `8.2+` | Standalone classic PHP theme (no parent theme, no page-builder plugins). |
+| **Content Model** | ACF Pro (`acf-json/`) | Field groups, custom post types, and taxonomies loaded directly from `acf-json/`. |
 | **Styling Pipeline** | Tailwind CSS `v4` (`@tailwindcss/cli`) | CSS-first configuration (`src/input.css` → single minified `assets/css/style.min.css`). |
-| **Frontend Scripting** | Vanilla JavaScript (`ES6+`) | Deferred script loading (`strategy => 'defer'`), zero jQuery dependency on the frontend. |
-| **Directionality & i18n** | Logical CSS (`RTL` / `LTR`) + GNU Gettext | English source strings (`__()`) compiled to `languages/ar.mo` via `WP-CLI i18n`. |
-| **SEO & Edge Delivery** | Rank Math SEO · LiteSpeed / Nginx · Cloudflare | Clean semantic markup, structured metadata, and edge-cached delivery. |
-| **Tooling** | Node.js + npm · WP-CLI · MySQL `8` · Git | Build-time CSS compilation and CLI-driven localization/cache workflows. |
+| **Templates & UI** | Semantic HTML5 · Logical CSS (`RTL` / `LTR`) · Vanilla JS (`ES6+`) | Deferred script loading (`strategy => 'defer'`), zero jQuery dependency on the frontend. |
+| **Localization (`i18n`)** | GNU Gettext (`.pot` / `.po` / `.mo`) | English source strings (`__()`) compiled to `languages/ar.mo` via `WP-CLI i18n`. |
+| **Build Tooling** | Node.js + npm · WP-CLI | Only needed during development for building CSS and compiling translations. |
 
 ---
 
