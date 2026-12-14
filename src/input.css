@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+/* Class names are read from every PHP template and from the theme's scripts. */
+@source "../**/*.php";
+@source "../assets/js/*.js";
+
+@theme {
+    /*
+     * Design tokens (brand colours, fonts, type scale) go here once the design is signed off.
+     * A token is both a utility and a CSS variable:
+     *   --color-brand: #...   ->   bg-brand, text-brand, var(--color-brand)
+     */
+
+    /* Width of the boxed content area in header, main and footer: max-w-site. */
+    --container-site: 80rem;
+}
+
+/*
+ * Only what utilities in the templates cannot do: markup that WordPress prints (logo, menus, editor content).
+ * Use logical properties and utilities (ms-, pe-, start-, border-s) so the same rules serve Arabic (RTL) and English (LTR).
+ */
+@layer components {
+
+    /* Logo set in Appearance → Customize. */
+    .custom-logo {
+        @apply max-h-14 w-auto;
+    }
+
+    /* Header and footer menus: printed by wp_nav_menu(). */
+    .site-nav ul {
+        @apply flex flex-col gap-1 pt-2 md:flex-row md:items-center md:gap-6 md:pt-0;
+    }
+
+    .site-nav a {
+        @apply block py-2 font-medium hover:underline;
+    }
+
+    .site-nav a[aria-current="page"] {
+        @apply font-semibold;
+    }
+
+    .footer-nav ul {
+        @apply flex flex-wrap gap-x-6 gap-y-2;
+    }
+
+    .footer-nav a {
+        @apply hover:underline;
+    }
+
+    /* Editor content (the_content): Tailwind's reset removes all default spacing, sizes and list markers. */
+    .entry-content {
+        @apply leading-relaxed;
+    }
+
+    .entry-content > * + * {
+        @apply mt-4;
+    }
+
+    .entry-content :is(h2, h3, h4) {
+        @apply mt-8 font-semibold;
+    }
+
+    .entry-content h2 {
+        @apply text-2xl;
+    }
+
+    .entry-content h3 {
+        @apply text-xl;
+    }
+
+    .entry-content h4 {
+        @apply text-lg;
+    }
+
+    .entry-content a {
+        @apply underline;
+    }
+
+    .entry-content :is(ul, ol) {
+        @apply ps-6;
+    }
+
+    .entry-content ul {
+        @apply list-disc;
+    }
+
+    .entry-content ol {
+        @apply list-decimal;
+    }
+
+    .entry-content blockquote {
+        @apply border-s-4 border-neutral-300 ps-4;
+    }
+}

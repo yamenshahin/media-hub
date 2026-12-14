@@ -1,0 +1,36 @@
+# Arabic translation of the Media & Marketing Hub Theme.
+# Source strings are English (in the templates); after changing this file run:
+#   wp i18n make-mo languages/ar.po languages
+msgid ""
+msgstr ""
+"Project-Id-Version: Media & Marketing Hub Theme 1.0.0\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);\n"
+"X-Domain: media-hub\n"
+
+#: functions.php
+msgid "Header menu"
+msgstr "قائمة الترويسة"
+
+#: functions.php footer.php
+msgid "Footer menu"
+msgstr "قائمة التذييل"
+
+#: header.php
+msgid "Skip to content"
+msgstr "تخطي إلى المحتوى"
+
+#: header.php
+msgid "Menu"
+msgstr "القائمة"
+
+#: header.php
+msgid "Main menu"
+msgstr "القائمة الرئيسية"
+
+#: index.php
+msgid "Nothing found."
+msgstr "لا توجد نتائج."
