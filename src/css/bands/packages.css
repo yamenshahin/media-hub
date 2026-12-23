@@ -1,0 +1,56 @@
+/* Band: packages — package blocks with price and add-to-cart. */
+@layer components {
+  /* One switch drives every detail of a block: --awake is 1 while the block is hovered,
+   * holds keyboard focus, or is marked data-awake by the script (touch: the block
+   * nearest the middle of the screen, or the one just tapped). Each part reads
+   * the switch inside calc(), so its own transition does the animating.
+   */
+  .pkg-card {
+    --awake: 0;
+  }
+
+  .pkg-card:has(:focus-visible),
+  .pkg-card[data-awake="true"] {
+    --awake: 1;
+  }
+
+  @media (hover: hover) {
+    .pkg-card:hover {
+      --awake: 1;
+    }
+  }
+
+  .mh-pkg {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Spotlight ring: the script sets data-highlight="true" for a moment after a hand-off.
+   * Drawn as an inset shadow, so the block keeps its sharp edge. */
+  .mh-pkg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    box-shadow: inset 0 0 0 3px var(--color-brass);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mh-pkg[data-highlight="true"]::after {
+    animation: mh-spot-ring 1.1s ease-out 2;
+  }
+
+  /* Slow framing zoom on the block's picture. */
+  .mh-pkg__zoom {
+    transform: scale(calc(1 + var(--awake) * 0.035));
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* The block's flat birds lift, tilt and glow with the block (same pose as `.mh-spark`). */
+  .mh-pkg .mh-bird {
+    transform: translate3d(0, calc(var(--awake) * -1.5px), 0) scale(calc(1 + var(--awake) * 0.12))
+      rotate(calc(var(--awake) * -8deg));
+    filter: drop-shadow(0 0 6px color-mix(in srgb, currentColor calc(var(--awake) * 55%), transparent));
+  }
+}

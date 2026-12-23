@@ -1,0 +1,373 @@
+/* Band: story — pinned scroll story, a tone per step. */
+@layer components {
+  /* ---------- Scroll story: tone sets ----------
+   * A tone is one band colour with the text, accent and button colours that
+   * read on it. From 64rem up the whole track wears the tone of the step on
+   * the reading line; below that every step is its own band and wears its own.
+   */
+  .mh-story,
+  .mh-story__step[data-step-tone="canvas"] {
+    --mh-tone-bg: var(--color-canvas);
+    --mh-tone-fg: var(--color-ink);
+    --mh-tone-muted: var(--color-on-surface-variant);
+    --mh-tone-accent: var(--color-primary-container);
+    --mh-tone-cta-bg: var(--color-primary-container);
+    --mh-tone-cta-fg: var(--color-on-primary);
+    --mh-tone-cta-hover: var(--color-primary);
+  }
+
+  .mh-story[data-tone="emerald"],
+  .mh-story__step[data-step-tone="emerald"] {
+    --mh-tone-bg: var(--color-primary-container);
+    --mh-tone-fg: var(--color-on-primary);
+    --mh-tone-muted: rgb(255 255 255 / 0.88);
+    --mh-tone-accent: var(--color-secondary-fixed);
+    --mh-tone-cta-bg: var(--color-surface-container-lowest);
+    --mh-tone-cta-fg: var(--color-ink);
+    --mh-tone-cta-hover: var(--color-secondary-fixed);
+  }
+
+  .mh-story[data-tone="mustard"],
+  .mh-story__step[data-step-tone="mustard"] {
+    --mh-tone-bg: var(--color-mustard);
+    --mh-tone-fg: var(--color-ink);
+    --mh-tone-muted: var(--color-on-surface-variant);
+    --mh-tone-accent: var(--color-primary-container);
+    --mh-tone-cta-bg: var(--color-primary-container);
+    --mh-tone-cta-fg: var(--color-on-primary);
+    --mh-tone-cta-hover: var(--color-primary);
+  }
+
+  .mh-story[data-tone="forest"],
+  .mh-story__step[data-step-tone="forest"] {
+    --mh-tone-bg: var(--color-forest);
+    --mh-tone-fg: var(--color-on-tertiary);
+    --mh-tone-muted: rgb(255 255 255 / 0.85);
+    --mh-tone-accent: var(--color-primary-fixed);
+    --mh-tone-cta-bg: var(--color-surface-container-lowest);
+    --mh-tone-cta-fg: var(--color-ink);
+    --mh-tone-cta-hover: var(--color-primary-fixed);
+  }
+
+  .mh-story[data-tone="stone"],
+  .mh-story__step[data-step-tone="stone"] {
+    --mh-tone-bg: var(--color-stone);
+    --mh-tone-fg: var(--color-ink);
+    --mh-tone-muted: var(--color-on-surface-variant);
+    --mh-tone-accent: var(--color-primary);
+    --mh-tone-cta-bg: var(--color-ink);
+    --mh-tone-cta-fg: var(--color-surface);
+    --mh-tone-cta-hover: var(--color-primary-container);
+  }
+
+  .mh-story {
+    background: var(--mh-tone-bg);
+    color: var(--mh-tone-fg);
+    transition:
+      background-color 0.6s ease,
+      color 0.45s ease;
+  }
+
+  .mh-story__muted {
+    color: var(--mh-tone-muted);
+    transition: color 0.45s ease;
+  }
+
+  /* Second line of a headline: lighter weight in the tone's accent colour. */
+  .mh-story__accent {
+    font-weight: 500;
+    color: var(--mh-tone-accent);
+    transition: color 0.45s ease;
+  }
+
+  .mh-story__cta {
+    background: var(--mh-tone-cta-bg);
+    color: var(--mh-tone-cta-fg);
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
+  }
+
+  .mh-story__cta:hover,
+  .mh-story__cta:focus-visible {
+    background: var(--mh-tone-cta-hover);
+  }
+
+  .mh-story__cue {
+    color: var(--mh-tone-muted);
+    transition: color 0.3s ease;
+  }
+
+  .mh-story__cue:hover,
+  .mh-story__cue:focus-visible {
+    color: var(--mh-tone-fg);
+  }
+
+  .mh-story__cue > .mh-ico-float,
+  .mh-cue-arrow {
+    display: inline-block;
+    animation: mh-ico-float 1.5s ease-in-out infinite alternate;
+  }
+
+  /* Stacked layout (below 64rem): each step is a full-bleed band of its own tone. */
+  .mh-story__step {
+    margin-inline: -1rem;
+    padding: 3.5rem 1rem;
+    background: var(--mh-tone-bg);
+    color: var(--mh-tone-fg);
+  }
+
+  @media (min-width: 48rem) {
+    .mh-story__step {
+      margin-inline: -2rem;
+      padding-inline: 2rem;
+    }
+  }
+
+  .mh-story__rail,
+  .mh-story__stage-col {
+    display: none;
+  }
+
+  .mh-story__inline-fig {
+    position: relative;
+    max-width: 30rem;
+    margin-top: 1.75rem;
+    overflow: hidden;
+  }
+
+  /* Icon chip: a canvas square, so the two-colour icons read on every tone. */
+  .mh-story__chip {
+    position: relative;
+    width: 3rem;
+    height: 3rem;
+    background: var(--color-canvas);
+  }
+
+  .mh-story__chip--inline {
+    display: block;
+    margin-bottom: 1.25rem;
+  }
+
+  .mh-story__chip--inline:empty {
+    display: none;
+  }
+
+  .mh-story__icon {
+    position: absolute;
+    inset: 0.375rem;
+    width: calc(100% - 0.75rem);
+    height: calc(100% - 0.75rem);
+    overflow: visible;
+    opacity: 0;
+    transform: scale(0.5) rotate(-24deg);
+    transition:
+      opacity 0.2s ease,
+      transform 0.3s ease;
+  }
+
+  .mh-story__icon[data-active="true"] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.3s ease 0.15s,
+      transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s;
+  }
+
+  /* Icon loops: only the icon on show moves (and none while the track is off screen). */
+  .mh-story__icon :is(.mh-ico-float, .mh-ico-blink, .mh-ico-wave, .mh-ico-nod, .mh-ico-spin, .mh-ico-swatch) {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .mh-story__icon[data-active="true"] .mh-ico-float {
+    animation: mh-ico-float 1.5s ease-in-out infinite alternate;
+  }
+
+  .mh-story__icon[data-active="true"] .mh-ico-blink {
+    animation: mh-ico-blink 1.5s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 0.28s);
+  }
+
+  .mh-story__icon[data-active="true"] .mh-ico-wave {
+    animation: mh-ico-wave 1.8s ease-out infinite;
+    animation-delay: calc(var(--i, 0) * 0.35s);
+  }
+
+  .mh-story__icon[data-active="true"] .mh-ico-nod {
+    animation: mh-ico-nod 1.9s ease-in-out infinite alternate;
+  }
+
+  .mh-story__icon[data-active="true"] .mh-ico-spin {
+    animation: mh-ico-spin 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+
+  .mh-story__icon[data-active="true"] .mh-ico-swatch {
+    animation: mh-ico-swatch 2.6s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 0.65s);
+  }
+
+  /* Check marks: each draws itself when its step takes the reading line (--i = order). */
+  .mh-check {
+    flex: none;
+    width: 1.375rem;
+    height: 1.375rem;
+    margin-top: 0.125rem;
+    background: color-mix(in srgb, var(--mh-tone-accent) 20%, transparent);
+    transition: background-color 0.45s ease;
+  }
+
+  .mh-check path {
+    fill: none;
+    stroke: var(--mh-tone-accent);
+    stroke-width: 2.4;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    transition:
+      stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 140ms + 200ms),
+      stroke 0.45s ease;
+  }
+
+  .mh-story__step[data-active="false"] .mh-check path {
+    stroke-dashoffset: 1;
+    transition: none;
+  }
+
+  /* Pinned reel: the incoming clip fades in over the outgoing one, which only
+     leaves once it is covered, so the band never shows through between two clips. */
+  .mh-story__fig {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(1.035);
+    transition:
+      opacity 0s linear 0.55s,
+      visibility 0s linear 0.55s,
+      transform 0s linear 0.55s;
+  }
+
+  .mh-story__fig[data-active="true"] {
+    z-index: 1;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.55s ease,
+      visibility 0s,
+      transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Pinned layout (64rem up). Every step is one screen tall under the 4.75rem
+     header (capped at 63rem, like the full-height heroes), so the hero fills the
+     first screen. The rail's hairline runs on the box's start edge. */
+  @media (min-width: 64rem) {
+    .mh-story {
+      --mh-step-h: min(calc(100svh - 4.75rem), 63rem);
+    }
+
+    .mh-story__grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+      column-gap: clamp(2.5rem, 5vw, 5rem);
+      padding-inline-start: clamp(3.25rem, 4.5vw, 4.5rem);
+    }
+
+    .mh-story__step {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: var(--mh-step-h);
+      margin-inline: 0;
+      padding: 3rem 0;
+      background: none;
+      color: inherit;
+    }
+
+    /* The step no longer wears its own tone: it takes the track's. */
+    .mh-story__step[data-step-tone] {
+      --mh-tone-bg: inherit;
+      --mh-tone-fg: inherit;
+      --mh-tone-muted: inherit;
+      --mh-tone-accent: inherit;
+      --mh-tone-cta-bg: inherit;
+      --mh-tone-cta-fg: inherit;
+      --mh-tone-cta-hover: inherit;
+    }
+
+    .mh-story__inline-fig,
+    .mh-story__chip--inline {
+      display: none;
+    }
+
+    .mh-story__rail {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      display: block;
+      width: 0;
+    }
+
+    .mh-story__line,
+    .mh-story__line-fill {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+    }
+
+    .mh-story__line {
+      width: 1px;
+      background: currentColor;
+      opacity: 0.2;
+    }
+
+    /* Progress: the script sets --mh-story-p (0–1) so the fill ends at the chip. */
+    .mh-story__line-fill {
+      width: 3px;
+      margin-inline-start: -1px;
+      background: var(--mh-tone-accent);
+      transform: scaleY(var(--mh-story-p, 0));
+      transform-origin: 50% 0;
+      transition: background-color 0.45s ease;
+      will-change: transform;
+    }
+
+    .mh-story__marker {
+      position: sticky;
+      top: 4.75rem;
+      display: flex;
+      align-items: center;
+      height: var(--mh-step-h);
+    }
+
+    /* Centred on the line: half its width back toward the start edge. */
+    .mh-story__marker > .mh-story__chip {
+      flex: none;
+      translate: calc(var(--mh-dir) * -50%) 0;
+    }
+
+    .mh-story__stage-col {
+      display: block;
+    }
+
+    .mh-story__stage-sticky {
+      position: sticky;
+      top: 4.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: var(--mh-step-h);
+      container-type: size;
+    }
+
+    /* A square as wide as its column, or as tall as the screen allows. */
+    .mh-story__stage {
+      position: relative;
+      flex: none;
+      width: min(100cqw, calc(100cqh - 2 * clamp(1.5rem, 7cqh, 4.5rem)));
+      aspect-ratio: 1;
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+    "key": "ui_options_page_mh_site",
+    "title": "Site facts",
+    "active": true,
+    "menu_order": 0,
+    "page_title": "Site facts",
+    "menu_slug": "site-facts",
+    "parent_slug": "none",
+    "advanced_configuration": true,
+    "icon_url": "",
+    "menu_title": "Site facts",
+    "position": 22,
+    "redirect": false,
+    "description": "Facts, brand parts and the request form, shared by every page.",
+    "menu_icon": {
+        "type": "dashicons",
+        "value": "dashicons-info-outline"
+    },
+    "update_button": "Update",
+    "updated_message": "Site facts updated",
+    "capability": "edit_pages",
+    "data_storage": "options",
+    "post_id": "",
+    "autoload": true,
+    "modified": 1798002859
+}

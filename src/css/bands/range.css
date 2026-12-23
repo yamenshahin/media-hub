@@ -1,0 +1,179 @@
+/* Band: range — pinned headline beside groups of labelled reels. */
+@layer components {
+  /* ---------- One team, every need ----------
+   * data-group on the band (0–4, set by the script) picks the tint and the
+   * accent that colours the category line, the tag dots and the step marks.
+   */
+  .mh-range {
+    --mh-range-tint: var(--color-sand);
+    --mh-range-accent: var(--color-primary-container);
+    background: var(--mh-range-tint);
+    transition: background-color 0.7s ease;
+  }
+
+  .mh-range[data-group="1"] {
+    --mh-range-tint: color-mix(in srgb, var(--color-tertiary-fixed) 50%, var(--color-canvas));
+    --mh-range-accent: var(--color-tertiary);
+  }
+
+  .mh-range[data-group="2"] {
+    --mh-range-tint: var(--color-mustard);
+    --mh-range-accent: var(--color-secondary);
+  }
+
+  .mh-range[data-group="3"] {
+    --mh-range-tint: color-mix(in srgb, var(--color-primary-container) 13%, var(--color-canvas));
+    --mh-range-accent: var(--color-primary);
+  }
+
+  .mh-range[data-group="4"] {
+    --mh-range-tint: var(--color-stone);
+    --mh-range-accent: var(--color-primary-container);
+  }
+
+  .mh-range__cat {
+    color: var(--mh-range-accent);
+    transition: color 0.5s ease;
+  }
+
+  /* Step marks: one short bar per group; the current one is longer and coloured. */
+  .mh-range__step {
+    display: block;
+    width: 1.75rem;
+    height: 0.375rem;
+    background: rgb(12 31 23 / 0.18);
+    transition:
+      background-color 0.4s ease,
+      width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mh-range__step[aria-current="true"] {
+    width: 3.25rem;
+    background: var(--mh-range-accent);
+  }
+
+  .mh-range__group + .mh-range__group {
+    margin-top: 4rem;
+  }
+
+  .mh-range__title {
+    margin-bottom: 1.25rem;
+    color: var(--color-ink);
+  }
+
+  /* Below 64rem: the lead reel on top, the other three in two columns under it. */
+  .mh-range__cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.875rem;
+    align-items: start;
+  }
+
+  .mh-range__col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    min-width: 0;
+  }
+
+  .mh-range__col--main {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+
+  .mh-range__tag {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.4rem;
+    font-family: var(--font-label-md);
+    font-size: var(--text-label-md);
+    font-weight: 600;
+    line-height: 1rem;
+    color: var(--color-on-surface-variant);
+  }
+
+  .mh-range__tag::before {
+    content: "";
+    flex: none;
+    width: 0.375rem;
+    height: 0.375rem;
+    background: var(--mh-range-accent);
+    transition: background-color 0.5s ease;
+  }
+
+  .mh-range__frame {
+    position: relative;
+    overflow: hidden;
+    background: rgb(12 31 23 / 0.06);
+  }
+
+  /* Same slow frame zoom as the specialist portraits (keeps the reel's own fade-in). */
+  .mh-range__frame > img,
+  .mh-range__frame > .mh-video {
+    transition:
+      opacity 0.6s ease,
+      transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (hover: hover) {
+    .mh-range__tile:hover .mh-range__frame > :is(img, .mh-video) {
+      transform: scale(1.045);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    /* Pinned headline column: one screen tall, content centred. */
+    .mh-range__head {
+      position: sticky;
+      top: 4.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-self: start;
+      height: min(calc(100svh - 4.75rem), 63rem);
+    }
+
+    .mh-range__field {
+      padding-block: clamp(5rem, 18svh, 11rem);
+    }
+
+    .mh-range__group {
+      scroll-margin-top: calc(4.75rem + 10svh);
+    }
+
+    .mh-range__group + .mh-range__group {
+      margin-top: clamp(6rem, 22svh, 12rem);
+    }
+
+    /* The pinned column names the group, so its own heading is for screen readers only. */
+    .mh-range__title {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .mh-range__cols {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr) minmax(0, 1.1fr);
+      gap: clamp(0.875rem, 1.6vw, 1.5rem);
+      align-items: center;
+    }
+
+    .mh-range__cols--flip {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.75fr) minmax(0, 1fr);
+    }
+
+    .mh-range__col {
+      gap: clamp(0.875rem, 1.6vw, 1.5rem);
+    }
+
+    .mh-range__col--main {
+      grid-column: auto;
+      order: 0;
+    }
+  }
+}

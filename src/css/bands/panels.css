@@ -1,0 +1,191 @@
+/* Band: panels — four expanding service panels, calm until touched. */
+@layer components {
+  /* ---------- 2. Solution pillars: fluid expanding panels ----------
+   * < 1024px: stacked accordion, body height animates with grid rows.
+   * ≥ 1024px: one row; only flex-grow animates. The title and the expanded
+   * body keep fixed widths derived from the row's own width (container query
+   * units), so no line ever re-wraps while a panel widens — it is only clipped.
+   */
+  .mh-acc {
+    display: flex;
+    flex-direction: column;
+    container-type: inline-size;
+  }
+
+  .mh-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    cursor: pointer;
+  }
+
+  .mh-panel__title {
+    display: block;
+    text-align: start;
+  }
+
+  .mh-panel__collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mh-panel[data-open="true"] .mh-panel__collapse {
+    grid-template-rows: 1fr;
+  }
+
+  .mh-panel__clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .mh-panel__body {
+    padding-block: 0.25rem 1.25rem;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(0, 0.5rem, 0);
+    transition:
+      opacity 0.22s ease,
+      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0.3s;
+  }
+
+  .mh-panel[data-open="true"] .mh-panel__body {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.4s ease 0.14s,
+      transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.04s,
+      visibility 0s;
+  }
+
+  /* Footer: two overlaid rows that cross-fade (closed: price + arrow, open: price + CTA). */
+  .mh-panel__foot {
+    position: relative;
+    height: 2.5rem;
+    margin-top: auto;
+  }
+
+  .mh-panel__foot-row {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    white-space: nowrap;
+    transition:
+      opacity 0.25s ease,
+      visibility 0s linear 0.25s;
+  }
+
+  .mh-panel__foot-row--open,
+  .mh-panel[data-open="true"] .mh-panel__foot-row--closed {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .mh-panel[data-open="true"] .mh-panel__foot-row--open {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.35s ease 0.18s,
+      visibility 0s;
+  }
+
+  /* Idle emblem: a faint flat bird floats in the empty middle of a closed panel. */
+  .mh-panel__emblem {
+    position: absolute;
+    top: 55%;
+    left: 50%;
+    display: none;
+    width: 4.25rem;
+    margin-left: -2.125rem;
+    opacity: 0.13;
+    animation: mh-emblem 6.5s ease-in-out infinite alternate;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  .mh-panel[data-open="true"] .mh-panel__emblem {
+    opacity: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .mh-acc {
+      flex-direction: row;
+    }
+
+    .mh-panel {
+      /* Row width minus every panel's side padding and the 3 divider borders. */
+      --mh-panel-pad: 1.25rem;
+      --mh-acc-free: calc(100cqw - 8 * var(--mh-panel-pad) - 3px);
+      /* Shares of that free width at flex-grow 2.4 : 1 : 1 : 1. */
+      --mh-open-w: calc(var(--mh-acc-free) * 0.444444);
+      --mh-closed-w: calc(var(--mh-acc-free) * 0.185185);
+
+      flex: 1 1 0%;
+      min-width: 0;
+      overflow: hidden;
+      padding: 1.75rem var(--mh-panel-pad);
+      transition: flex-grow 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mh-panel[data-open="true"] {
+      flex-grow: 2.4;
+    }
+
+    .mh-panel__title {
+      width: var(--mh-closed-w);
+    }
+
+    .mh-panel__collapse {
+      flex: 1 1 auto;
+      grid-template-rows: 1fr;
+    }
+
+    .mh-panel__clip {
+      overflow: visible;
+    }
+
+    .mh-panel__body {
+      width: var(--mh-open-w);
+      transform: translate3d(calc(var(--mh-dir) * 1.5rem), 0, 0);
+    }
+
+    .mh-panel__emblem {
+      display: block;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .mh-panel {
+      --mh-panel-pad: 1.75rem;
+    }
+  }
+
+  /* ---------- Pillars accordion: hand-off on the stacked layout ----------
+   * the script marks the accordion data-settle while it opens a panel for a
+   * hand-off link, so the height change is immediate and it can scroll straight
+   * to the panel's final position.
+   */
+  .mh-acc[data-settle="true"] .mh-panel__collapse {
+    transition: none;
+  }
+
+
+  /* ---------- Calm-rest panel row ----------
+   * Opt-in with data-calm-rest="true" on the .mh-acc. the script lets every panel
+   * rest closed on desktop (equal 1:1:1:1 widths) and opens one only while it
+   * is hovered, focused or clicked. Such a row has no divider borders, so the
+   * free width is not reduced by them and the fixed title / body widths stay exact.
+   */
+  @media (min-width: 64rem) {
+    .mh-acc[data-calm-rest="true"] .mh-panel {
+      --mh-acc-free: calc(100cqw - 8 * var(--mh-panel-pad));
+    }
+  }
+
+}

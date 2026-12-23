@@ -1,0 +1,66 @@
+/* Band: network — platform rows over an ambient reel, a spotlight behind the active row. */
+@layer components {
+  /* ---------- 7. Media network: buying console ---------- */
+
+  /* Ambient spotlight. the script parks it behind the active row and tints it. */
+  .mh-spotlight {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 34rem;
+    height: 34rem;
+    margin: -17rem 0 0 -17rem;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(5 115 56 / 0.75), rgb(5 115 56 / 0.28) 55%, transparent);
+    filter: hue-rotate(var(--mh-spot-hue, 0deg));
+    transform: translate3d(var(--mh-spot-x, 12rem), var(--mh-spot-y, 14rem), 0);
+    transition:
+      transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 1s ease;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .mh-row {
+    transition: background-color 0.3s ease;
+  }
+
+  .mh-row[data-active="true"] {
+    background: rgb(255 255 255 / 0.07);
+  }
+
+  /* Booking pill: slides in on the active / hovered / focused row. */
+  .mh-row__pill {
+    opacity: 0;
+    transform: translate3d(calc(var(--mh-dir) * 0.75rem), 0, 0);
+    transition:
+      opacity 0.3s ease,
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.2s ease;
+  }
+
+  .mh-row[data-active="true"] .mh-row__pill,
+  .mh-row:focus-within .mh-row__pill {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (hover: hover) {
+    .mh-row:hover .mh-row__pill {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (hover: none) {
+    .mh-row__pill {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+
+  .mh-sharp .mh-spotlight {
+    border-radius: 0;
+  }
+}

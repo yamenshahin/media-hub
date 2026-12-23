@@ -3,7 +3,7 @@
 #   wp i18n make-mo languages/ar.po languages
 msgid ""
 msgstr ""
-"Project-Id-Version: Media & Marketing Hub Theme 1.0.0\n"
+"Project-Id-Version: Media & Marketing Hub Theme 1.1.0\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -21,16 +21,173 @@ msgstr "قائمة التذييل"
 
 #: header.php
 msgid "Skip to content"
-msgstr "تخطي إلى المحتوى"
-
-#: header.php
-msgid "Menu"
-msgstr "القائمة"
+msgstr "تخطَّ إلى المحتوى"
 
 #: header.php
 msgid "Main menu"
-msgstr "القائمة الرئيسية"
+msgstr "التنقل الرئيسي"
+
+#: header.php
+msgid "Phone menu"
+msgstr "قائمة الجوال"
+
+#: header.php
+msgid "Open the menu"
+msgstr "فتح القائمة"
+
+#: header.php
+msgid "Close the menu"
+msgstr "إغلاق القائمة"
+
+#: header.php template-parts/site/cart.php
+msgid "Cart"
+msgstr "سلة الطلبات"
+
+#: template-parts/bands/workflow.php
+msgctxt "short label in a demo scene"
+msgid "Cart"
+msgstr "السلة"
+
+#: template-parts/site/cart.php
+msgid "Close the cart"
+msgstr "إغلاق السلة"
+
+#: template-parts/site/cart.php
+msgid "Your cart is empty. Pick a package to start."
+msgstr "سلتك فارغة — اختر باقتك من الباقات الجاهزة."
+
+#: template-parts/site/cart.php
+msgid "Subtotal"
+msgstr "المجموع"
+
+#. translators: %s: discount in percent
+#: template-parts/site/cart.php
+msgid "Bundle discount (%s%%)"
+msgstr "خصم الباقات المتعددة (%s%%)"
+
+#. translators: %s: discount in percent
+#: template-parts/site/cart.php
+msgid "Add one more service to unlock %s%% off"
+msgstr "أضف خدمة واحدة أخرى لتفعيل خصم %s%%"
+
+#. translators: %s: discount in percent
+#: template-parts/site/cart.php
+msgid "Add two services to unlock %s%% off the cart"
+msgstr "أضف خدمتين لتفعيل خصم %s%% على السلة"
+
+#: template-parts/site/cart.php
+msgid "Total"
+msgstr "الإجمالي"
+
+#. translators: {name} and {qty} are filled in by the script: keep them as they are.
+#: template-parts/site/cart.php
+msgid "{name} × {qty}"
+msgstr "{name} × {qty}"
+
+#. translators: {total} is filled in by the script: keep it as it is. %s: currency label.
+#: template-parts/site/cart.php
+msgid "Total: {total} %s"
+msgstr "الإجمالي: {total} %s"
+
+#. translators: %s: discount in percent
+#: template-parts/site/cart.php
+msgid "after the %s%% bundle discount"
+msgstr "بعد خصم الباقات المتعددة %s%%"
+
+#: template-parts/site/cart.php
+msgid "Checkout"
+msgstr "إتمام الطلب"
+
+#: template-parts/site/cart.php
+msgid "Decrease quantity"
+msgstr "إنقاص الكمية"
+
+#: template-parts/site/cart.php
+msgid "Increase quantity"
+msgstr "زيادة الكمية"
+
+#: template-parts/site/cart.php
+msgid "Remove from the cart"
+msgstr "حذف من السلة"
+
+#: template-parts/site/request-form.php
+msgid "Close the request form"
+msgstr "إغلاق نموذج الطلب"
+
+#. translators: 1: amount, 2: currency label
+#: inc/site.php
+msgctxt "price"
+msgid "%1$s %2$s"
+msgstr "%1$s %2$s"
+
+#: template-parts/bands/story.php
+msgid "Solutions"
+msgstr "الحلول"
+
+#. translators: %s: price with currency
+#: template-parts/bands/story.php
+msgid "From %s"
+msgstr "من %s"
+
+#: template-parts/bands/talent.php
+msgid "Watch the reel"
+msgstr "شاهد العرض"
+
+#: template-parts/bands/talent.php
+msgid "Close the reel"
+msgstr "إغلاق العرض"
+
+#: template-parts/bands/range.php
+msgid "Groups"
+msgstr "المجموعات"
+
+#: template-parts/bands/packages.php template-parts/bands/workflow.php
+msgid "Add to cart"
+msgstr "أضف للسلة"
+
+#: template-parts/bands/packages.php
+msgid "Added to cart ✓"
+msgstr "تمت الإضافة ✓"
+
+#: template-parts/bands/workflow.php
+msgctxt "short label in a demo scene"
+msgid "Added ✓"
+msgstr "أضيفت ✓"
+
+#. translators: 1: discount in percent, 2: number of services
+#: template-parts/bands/workflow.php
+msgid "%1$s%% off %2$s services"
+msgstr "خصم %1$s%% على %2$s خدمات"
+
+#. translators: %s: price with currency
+#: template-parts/bands/workflow.php
+msgid "Total %s"
+msgstr "الإجمالي %s"
 
 #: index.php
 msgid "Nothing found."
 msgstr "لا توجد نتائج."
+
+#: template-parts/bands/dispatch.php
+msgid "Choose your content"
+msgstr "اختر نوع محتواك"
+
+#: template-parts/bands/panels.php
+msgctxt "before \"from <price>\""
+msgid "Starts"
+msgstr "يبدأ"
+
+#. translators: %s: the expert's role
+#: template-parts/bands/experts.php
+msgid "A consultation session with %s."
+msgstr "جلسة استشارية مع %s."
+
+#. translators: %s: the expert's role
+#: template-parts/bands/experts.php
+msgid "Book a session with %s"
+msgstr "احجز جلسة مع %s"
+
+#. translators: 1: booking label, 2: price with currency
+#: template-parts/bands/network.php
+msgid "%1$s from %2$s"
+msgstr "%1$s من %2$s"

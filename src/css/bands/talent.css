@@ -1,0 +1,335 @@
+/* Band: talent — underlined headline, showreel card, two looping scenes. */
+@layer components {
+  /* ---------- Hand-drawn stroke under one word ----------
+   * Two strokes drawn from the start side the first time the headline is seen
+   * (data-seen on the [data-mh-inview="once"] host; set by the script). The svg
+   * stretches with the word, so its height is in em and the stroke scales with
+   * the type.
+   */
+  .mh-swoosh {
+    position: relative;
+    display: inline-block;
+    color: var(--color-primary-container);
+  }
+
+  .mh-swoosh > svg {
+    position: absolute;
+    inset-inline: -6%;
+    top: 100%;
+    width: 112%;
+    height: 0.3em;
+    /* Clear of the word's deepest tail (ر reaches 0.31em under the baseline). */
+    margin-top: -0.04em;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .mh-swoosh path {
+    fill: none;
+    stroke: var(--color-brass);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.25s;
+  }
+
+  .mh-swoosh path + path {
+    stroke-width: 3;
+    transition-duration: 0.55s;
+    transition-delay: 0.8s;
+  }
+
+  [data-seen="false"] .mh-swoosh path {
+    stroke-dashoffset: 1;
+    transition: none;
+  }
+
+  /* ---------- Showreel card ----------
+   * data-playing on the card (the script). Rest: reel under a scrim, copy panel
+   * beside it, button in the middle of the open part of the reel. Playing: the
+   * panel slides off the start edge, the scrim clears and the button docks at
+   * the bottom as the close control. The button only moves with `translate`,
+   * from the card's own size (container query units).
+   */
+  .mh-cine {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    container-type: inline-size;
+  }
+
+  .mh-cine__reel {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+
+  .mh-cine__scrim {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: calc(100cqw * 9 / 16);
+    background: rgb(12 31 23 / 0.38);
+    transition: opacity 0.5s ease;
+    pointer-events: none;
+  }
+
+  .mh-cine[data-playing="true"] .mh-cine__scrim {
+    opacity: 0;
+  }
+
+  .mh-cine__panel {
+    position: relative;
+    padding: 2rem 1.5rem 2.25rem;
+  }
+
+  .mh-cine__play {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.875rem 1.5rem;
+    background: var(--color-surface-container-lowest);
+    color: var(--color-ink);
+    white-space: nowrap;
+    /* middle of the reel */
+    translate: calc(50cqw - 50%) calc(100cqw * 9 / 32 - 50%);
+    transition:
+      translate 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.3s ease;
+    animation: mh-cine-pulse 2.2s ease-out infinite;
+  }
+
+  .mh-cine__play:hover,
+  .mh-cine__play:focus-visible {
+    background: var(--color-secondary-fixed);
+  }
+
+  .mh-cine[data-playing="true"] .mh-cine__play {
+    /* bottom edge of the reel */
+    translate: calc(50cqw - 50%) calc(100cqw * 9 / 16 - 100% - 0.75rem);
+    animation: none;
+  }
+
+  /* Play triangle (never mirrored) that squares off into a stop mark. */
+  .mh-cine__glyph {
+    flex: none;
+    width: 0.75rem;
+    height: 0.875rem;
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 100% 50%, 0 100%);
+    transition: clip-path 0.3s ease;
+  }
+
+  .mh-cine[data-playing="true"] .mh-cine__glyph {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  @media (min-width: 64rem) {
+    /* A set height, not a ratio with a floor: a min-height on a ratio box would
+       pass through the ratio and widen the card past its box on narrow screens. */
+    .mh-cine {
+      height: clamp(31rem, 39vw, 35rem);
+      container-type: size;
+    }
+
+    .mh-cine__reel {
+      position: absolute;
+      inset: 0;
+      aspect-ratio: auto;
+    }
+
+    .mh-cine__scrim {
+      inset: 0;
+      height: auto;
+    }
+
+    .mh-cine__panel {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      width: 46%;
+      padding: 2.5rem clamp(2rem, 4vw, 4rem);
+      background: var(--color-forest);
+      transition:
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s;
+    }
+
+    .mh-cine[data-playing="true"] .mh-cine__panel {
+      visibility: hidden;
+      transform: translate3d(calc(var(--mh-dir) * -101%), 0, 0);
+      transition:
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0.7s;
+    }
+
+    .mh-cine__play {
+      /* middle of the 54% of the reel the panel leaves open (the end side) */
+      translate: calc(50cqw + var(--mh-dir) * 23cqw - 50%) calc(50cqh - 50%);
+    }
+
+    .mh-cine[data-playing="true"] .mh-cine__play {
+      translate: calc(50cqw - 50%) calc(100cqh - 100% - 1.5rem);
+    }
+  }
+
+  /* Chat thread: a new message opens from zero height and pushes the earlier ones up. */
+  .mh-chat__thread {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 15.5rem;
+    overflow: hidden;
+  }
+
+  .mh-chat__msg {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition:
+      grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.35s ease;
+  }
+
+  .mh-chat__msg[data-on="false"] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  .mh-chat__in {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .mh-chat__in--team {
+    align-items: flex-end;
+  }
+
+  .mh-chat__in > :first-child {
+    margin-top: 0.5rem;
+  }
+
+  .mh-chat__who {
+    margin-bottom: 0.125rem;
+    font-family: var(--font-label-sm);
+    font-size: var(--text-label-sm);
+    font-weight: 500;
+    line-height: 0.875rem;
+    color: var(--color-on-surface-variant);
+  }
+
+  .mh-chat__bubble {
+    max-width: 86%;
+    padding: 0.5rem 0.75rem;
+    background: var(--color-sand);
+    color: var(--color-ink);
+    font-family: var(--font-body-sm);
+    font-size: var(--text-body-sm);
+    line-height: 1.375rem;
+  }
+
+  .mh-chat__bubble--me {
+    background: var(--color-primary-container);
+    color: var(--color-on-primary);
+  }
+
+  /* Editorial review: numbered pins, a ticking list and the approval stamp. */
+  .mh-review__pin {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    background: var(--color-primary-container);
+    color: var(--color-on-primary);
+    font-family: var(--font-label-md);
+    font-size: var(--text-label-md);
+    font-weight: 600;
+    line-height: 1;
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease,
+      transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .mh-review__pin[data-on="false"] {
+    background: var(--color-brass);
+    color: var(--color-ink);
+    transform: scale(0.82);
+  }
+
+  .mh-review__stamp {
+    position: absolute;
+    inset-inline-end: 1rem;
+    bottom: 0.875rem;
+    padding: 0.375rem 0.75rem;
+    background: var(--color-surface-container-lowest);
+    color: var(--color-primary-container);
+    box-shadow: inset 0 0 0 2px currentColor;
+    transform: rotate(-7deg);
+    transition:
+      opacity 0.25s ease,
+      transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .mh-review__stamp[data-on="false"] {
+    opacity: 0;
+    transform: rotate(-7deg) scale(1.6);
+  }
+
+  .mh-review__item {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--color-surface-container-lowest);
+    transition: background-color 0.3s ease;
+  }
+
+  .mh-review__item[data-on="false"] {
+    background: rgb(255 255 255 / 0.5);
+  }
+
+  .mh-review__box {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    background: var(--color-primary-container);
+    transition: background-color 0.3s ease;
+  }
+
+  .mh-review__box > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .mh-review__box path {
+    fill: none;
+    stroke: var(--color-on-primary);
+    stroke-width: 2.6;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.4s ease 0.1s;
+  }
+
+  .mh-review__item[data-on="false"] .mh-review__box {
+    background: rgb(12 31 23 / 0.14);
+  }
+
+  .mh-review__item[data-on="false"] .mh-review__box path {
+    stroke-dashoffset: 1;
+    transition: none;
+  }
+}

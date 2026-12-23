@@ -1,0 +1,41 @@
+/* Base rules: anchors, focus ring, direction sign, reduced motion. */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* The header is a flush 4.75rem bar, so in-page anchors land right under it:
+       a band starts exactly where the header ends. */
+    scroll-padding-top: 4.75rem;
+  }
+
+  /* Sign of the inline direction: slide offsets multiply by it so they mirror in LTR. */
+  html {
+    --mh-dir: 1;
+  }
+
+  html[dir="rtl"] {
+    --mh-dir: -1;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary-container);
+    outline-offset: 3px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

@@ -1,0 +1,235 @@
+/* Parts several bands share. */
+@layer components {
+  /*
+   * Signature micro-motif: the flat bird wakes up when its parent control
+   * (`.mh-spark`) is hovered or focused — lift, slight scale, gentle tilt, glow.
+   */
+  .mh-bird {
+    transform-origin: 50% 56%;
+    transition:
+      transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+      filter 0.35s ease;
+  }
+
+  .mh-spark:hover .mh-bird,
+  .mh-spark:focus-visible .mh-bird {
+    transform: translate3d(0, -1.5px, 0) scale(1.12) rotate(-8deg);
+    filter: drop-shadow(0 0 6px rgb(255 222 166 / 0.55));
+  }
+
+  /* Warm diagonal sheen that sweeps once across a `.mh-spark` control on hover. */
+  .mh-spark {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .mh-spark::after {
+    content: "";
+    position: absolute;
+    inset-block: -30%;
+    inset-inline-start: 0;
+    z-index: -1;
+    width: 42%;
+    background: linear-gradient(100deg, transparent, rgb(255 222 166 / 0.4), transparent);
+    transform: translate3d(calc(var(--mh-dir) * -170%), 0, 0) skewX(-16deg);
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    .mh-spark:hover::after {
+      animation: mh-sheen 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+
+  /* Viewport governor: looping motion sleeps while its band is off screen
+   * (data-inview is kept up to date by the script). */
+  [data-inview="false"] :is(.mh-drift, .mh-strip__track, .mh-cue-arrow, .mh-wire, .mh-panel__emblem),
+  [data-inview="false"] .mh-vlink__dash::before,
+  [data-inview="false"] :is(.mh-ico-float, .mh-ico-blink, .mh-ico-wave, .mh-ico-nod, .mh-ico-spin, .mh-ico-swatch),
+  .mh-cine[data-inview="false"] .mh-cine__play {
+    animation-play-state: paused;
+  }
+
+  /* ---------- Shared: smooth height reveal (grid rows 0fr → 1fr) ---------- */
+  .mh-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.25s ease,
+      visibility 0s linear 0.45s;
+  }
+
+  .mh-collapse[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.35s ease 0.08s,
+      visibility 0s;
+  }
+
+  .mh-collapse__clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* ---------- Shared: collapse that must be open at once ----------
+   * the script marks a .mh-collapse data-settle while a hand-off opens it, so
+   * the page has its final height before it scrolls to the sheet.
+   */
+  .mh-collapse[data-settle="true"][data-open] {
+    transition: none;
+  }
+
+  /* ---------- Shared: mechanical digit-reel odometer ----------
+   * the script turns "1,500" into one clipped cell per digit holding a 0–9 reel;
+   * `--d` is the digit shown, `--i` staggers the reels from the units upward.
+   */
+  .mh-odo {
+    display: inline-flex;
+    direction: ltr;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mh-odo__cell {
+    display: inline-block;
+    height: 1.25em;
+    overflow: hidden;
+  }
+
+  .mh-odo__reel {
+    display: flex;
+    flex-direction: column;
+    transform: translate3d(0, calc(var(--d, 0) * -10%), 0);
+    transition: transform 0.75s cubic-bezier(0.34, 1.26, 0.5, 1);
+    transition-delay: calc(var(--i, 0) * 55ms);
+    will-change: transform;
+  }
+
+  .mh-odo__reel > span {
+    display: block;
+    height: 1.25em;
+  }
+
+  /* Continuous opposing column drift. */
+  .mh-drift {
+    animation: mh-drift 9s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  .mh-drift--down {
+    --mh-drift: 9px;
+  }
+
+  .mh-drift--steady {
+    --mh-drift: -5px;
+    animation-duration: 11s;
+  }
+
+  .mh-drift--up {
+    --mh-drift: -9px;
+    animation-duration: 8s;
+  }
+
+  /* ---------- Progressive reels ----------
+   * Every reel slot carries data-video-src. Nothing is requested until videos
+   * are switched on (<html data-videos="ready"> or window.mhEnableVideos());
+   * then the script mounts a <video> over the poster and fades it in once it
+   * has a frame. A missing file simply leaves the poster in place.
+   */
+  .mh-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    pointer-events: none;
+  }
+
+  .mh-video[data-ready="true"] {
+    opacity: 1;
+  }
+
+  [data-video-style="ambient"] > .mh-video {
+    filter: blur(8px) saturate(0.85);
+    transform: scale(1.08);
+  }
+
+  [data-video-style="ambient"] > .mh-video[data-ready="true"] {
+    opacity: 0.3;
+  }
+
+
+  /* ---------- One-time editorial entrance ----------
+   * A short staggered rise on first paint; --i (0, 1, 2 …) sets the order.
+   * Pure CSS with a `backwards` fill: content is only held back during its own
+   * delay and always ends in its natural state, so nothing can stay hidden
+   * without JS. Skipped entirely under reduced motion.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .mh-enter {
+      animation: mh-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation-delay: calc(var(--i, 0) * 70ms);
+    }
+  }
+
+  /* ---------- Step sequences ([data-seq], run by the script) ----------
+   * A part is "off" only while it carries data-on="false"; with no attribute
+   * (no JS, reduced motion) it shows its finished state.
+   */
+
+  /* A part, or the children of a part, that simply rises in (--i staggers children). */
+  .mh-seq-fade {
+    transition:
+      opacity 0.35s ease,
+      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--i, 0) * 90ms);
+  }
+
+  .mh-seq-fade[data-on="false"],
+  [data-on="false"] > .mh-seq-fade {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+    transition-delay: 0s;
+  }
+
+  /* Two labels in one cell: the first shows while off, the second once on. */
+  .mh-swap {
+    display: inline-grid;
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .mh-swap > * {
+    grid-area: 1 / 1;
+    transition:
+      opacity 0.25s ease,
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mh-swap > :first-child {
+    opacity: 0;
+    transform: translate3d(0, -70%, 0);
+  }
+
+  [data-on="false"] .mh-swap > :first-child,
+  .mh-swap[data-on="false"] > :first-child {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-on="false"] .mh-swap > :last-child,
+  .mh-swap[data-on="false"] > :last-child {
+    opacity: 0;
+    transform: translate3d(0, 70%, 0);
+  }
+
+}

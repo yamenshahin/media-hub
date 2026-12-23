@@ -1,0 +1,30 @@
+/* Band: hero_stage — one wide showreel fitted to the height left in the hero. */
+@layer components {
+  @media (min-width: 64rem) {
+    /* A stage that keeps its own ratio (--mh-stage-ratio, width / height) inside
+     * the height left in the hero: as wide as the box while that fits, narrower
+     * and centred on shorter screens. Where round() is supported the narrower
+     * widths step down in twelfths of the box, so the stage is either flush with
+     * the box or clearly set in, never a few pixels short of it. It never grows
+     * past its box-wide size, so on tall screens the spare height goes around the
+     * whole composition instead. The hero box must be a container (class
+     * @container) for that upper limit. */
+    .mh-stage-fit {
+      --mh-stage-ratio: 48 / 19;
+      container-type: size;
+      display: flex;
+      flex: 1 1 0;
+      align-items: center;
+      justify-content: center;
+      min-height: 14rem;
+      max-height: calc(100cqw / (var(--mh-stage-ratio)));
+    }
+
+    .mh-stage-fit > * {
+      flex: none;
+      width: min(100cqw, calc(100cqh * var(--mh-stage-ratio)));
+      /* + 1px: a stage that fits exactly must not lose a step to sub-pixel rounding. */
+      width: min(100cqw, round(down, calc(100cqh * var(--mh-stage-ratio) + 1px), calc(100cqw / 12)));
+    }
+  }
+}

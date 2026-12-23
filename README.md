@@ -31,7 +31,11 @@ A zero-bloat, standalone Arabic-first (`RTL` / `LTR`) WordPress theme engineered
 
 ## Architecture Highlights
 
-- **Single Stylesheet & Zero Block Bloat:** `functions.php` unloads WordPress's default block library (`wp-block-library`, `wp-block-library-rtl`), classic theme styles, and inline global styles (`wp_enqueue_global_styles` in both `<head>` and `wp_footer`). Every page serves **1 compiled stylesheet** (`assets/css/style.min.css`) and **1 small deferred script** (`assets/js/site.js`), cache-busted automatically via `filemtime()`.
+- **Pages Made of Bands (ACF Flexible Content, Not a Page Builder):** A page is an ordered list of *bands* — finished sections such as a hero, a pinned scroll story or a packages block. Each band is one layout of a single Flexible Content field (`acf-json/group_mh_page_bands.json`) and one template part in `template-parts/bands/` that receives its content as an array. Bands can be added, removed and reordered in the admin, nothing else: there are no generic "text" or "columns" layouts. Where a band was designed in more than one way it carries a *look* choice. Every band stands alone — its own background *tone* (a named set of background, text, accent and button colours in `src/css/tones.css`), its own motion, no page-wide IDs — so it can sit anywhere on any page.
+- **Content Entered Once:** Site facts, the request form's wording and packages live in the database (an ACF options page and a post type, both defined in `acf-json/`). Band text can name a fact as `{placeholder}`. The theme itself ships structure and generic interface words only.
+- **Self-Hosted Fonts, No Third-Party Requests:** Alexandria and IBM Plex Sans Arabic are served from `assets/fonts/` (SIL Open Font License); icons are inline SVG.
+- **Progressive Reels:** Video loops are mounted only when their slot nears the screen and play only while visible; until then each slot is a poster frame (`inc/media.php`, `assets/js/site.js`).
+- **Single Stylesheet & Zero Block Bloat:** `functions.php` unloads WordPress's default block library (`wp-block-library`, `wp-block-library-rtl`), classic theme styles, and inline global styles (`wp_enqueue_global_styles` in both `<head>` and `wp_footer`). Every page serves **1 compiled stylesheet** (`assets/css/style.min.css`) and **1 deferred script** (`assets/js/site.js`), cache-busted automatically via `filemtime()`.
 - **Tailwind CSS v4 (CSS-First):** Configured directly in `src/input.css` using `@theme` tokens and `@source` globs scanning all `.php` templates and `assets/js/*.js` files — no `tailwind.config.js` required.
 - **Native Bidirectional (`RTL` + `LTR`) Layout:** All templates and `@layer components` rules use logical utilities and properties (`ms-`, `pe-`, `ps-`, `start-`, `border-s`, `margin-inline`), allowing the same CSS to render natively in both Arabic (`dir="rtl"`) and English (`dir="ltr"`).
 - **Version-Controlled Content Model (`acf-json/`):** ACF Pro automatically saves and loads field groups, custom post types, and custom taxonomies from `acf-json/`, keeping schema changes reviewable in Git across Local, Staging, and Production.
@@ -43,22 +47,36 @@ A zero-bloat, standalone Arabic-first (`RTL` / `LTR`) WordPress theme engineered
 
 ```text
 media-hub/
-├── acf-json/                  # ACF Pro Local JSON (field groups, post types, taxonomies)
+├── acf-json/                  # ACF Pro Local JSON: page bands, site facts, packages, case studies, experts
 ├── assets/
 │   ├── css/
 │   │   └── style.min.css      # Compiled & minified Tailwind CSS v4 bundle (enqueued)
+│   ├── fonts/                 # Self-hosted woff2 (Arabic + Latin subsets)
 │   └── js/
-│       └── site.js            # Deferred vanilla JS (accessible mobile navigation toggle)
+│       └── site.js            # Deferred vanilla JS: header sheets, cart, reels, band motion
+├── inc/
+│   ├── assets.php             # Enqueues, font preloads, unloaded WordPress block styles
+│   ├── bands.php              # Band layouts, tones, and the loop that renders a page
+│   ├── media.php              # Reel slots and pictures
+│   ├── packages.php           # Packages: the shared source bands and the cart read
+│   ├── sources.php            # Case studies, experts, platforms; cross-band links; inline icons
+│   └── site.php               # Site facts, {placeholders}, prices, menus, brand marks
 ├── languages/
 │   ├── ar.mo                  # Compiled Arabic translation catalogue
 │   ├── ar.po                  # Arabic Gettext translations
 │   └── media-hub.pot          # Portable Object Template generated via WP-CLI
 ├── src/
-│   └── input.css              # Tailwind CSS v4 entry (@theme tokens & WP component layers)
+│   ├── input.css              # Tailwind CSS v4 entry: imports the partials below
+│   └── css/                   # Tokens, base, shared parts, tones, header, keyframes
+│       └── bands/             # One stylesheet per band
+├── template-parts/
+│   ├── bands/                 # One template part per band (four heroes, story, panels, proof, …)
+│   └── site/                  # Mini cart, request form
 ├── footer.php                 # Site footer & footer navigation
-├── functions.php              # Theme setup, asset pipeline, and block-style dequeueing
-├── header.php                 # Document head, skip-link, custom logo & responsive nav
+├── functions.php              # Theme setup and includes
+├── header.php                 # Document head, brand marks, sticky header, phone menu
 ├── index.php                  # Semantic fallback loop template
+├── page.php                   # Pages: the page's bands in order
 ├── package.json               # Tailwind CSS v4 CLI build & watch scripts
 └── style.css                  # WordPress theme metadata header only (not enqueued)
 ```

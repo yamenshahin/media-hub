@@ -1,0 +1,47 @@
+/*
+ * Band tones. A tone is one band background with the text, accent and button colours that read
+ * on it. A band carries class mh-band and data-tone; its markup reads the variables below
+ * (bg-(--mh-tone-bg), text-(--mh-tone-muted) …) wherever a colour has to follow the tone.
+ * Bands whose colours are part of their motion (the scroll story, the range band) set their own.
+ */
+@layer components {
+  .mh-band,
+  .mh-band[data-tone="canvas"] {
+    --mh-tone-bg: var(--color-canvas);
+    --mh-tone-fg: var(--color-ink);
+    --mh-tone-muted: var(--color-on-surface-variant);
+    --mh-tone-accent: var(--color-primary-container);
+    --mh-tone-cta-bg: var(--color-primary-container);
+    --mh-tone-cta-fg: var(--color-on-primary);
+    --mh-tone-cta-hover: var(--color-primary);
+    /* A flat inner surface that stands off the band's own background. */
+    --mh-tone-inset: var(--color-sand);
+  }
+
+  .mh-band[data-tone="sand"] {
+    --mh-tone-bg: var(--color-sand);
+    --mh-tone-fg: var(--color-ink);
+    --mh-tone-muted: var(--color-on-surface-variant);
+    --mh-tone-accent: var(--color-primary-container);
+    --mh-tone-cta-bg: var(--color-ink);
+    --mh-tone-cta-fg: var(--color-surface);
+    --mh-tone-cta-hover: var(--color-primary-container);
+    --mh-tone-inset: var(--color-canvas);
+  }
+
+  .mh-band[data-tone="emerald"] {
+    --mh-tone-bg: var(--color-primary-container);
+    --mh-tone-fg: var(--color-on-primary);
+    --mh-tone-muted: color-mix(in oklab, var(--color-on-primary) 90%, transparent);
+    --mh-tone-accent: var(--color-secondary-fixed);
+    --mh-tone-cta-bg: var(--color-surface-container-lowest);
+    --mh-tone-cta-fg: var(--color-ink);
+    --mh-tone-cta-hover: var(--color-secondary-fixed);
+    --mh-tone-inset: var(--color-primary);
+  }
+
+  .mh-band {
+    background-color: var(--mh-tone-bg);
+    color: var(--mh-tone-fg);
+  }
+}

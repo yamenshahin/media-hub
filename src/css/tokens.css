@@ -1,0 +1,208 @@
+/* Design tokens: colours, spacing, type families and the type scale. */
+@theme static {
+  /* ---- Flat editorial brand tokens (light canvas, no dark theme) ---- */
+  --color-canvas: #f7f9f2;  /* Page background */
+  --color-sand: #efece4;    /* Soft Sand — boxed section bands */
+  --color-ink: #0c1f17;     /* Deep Forest Ink — headlines and primary text */
+  --color-brass: #b38a38;   /* Flat matte Brass — logo, award accents */
+  --color-forest: #123832;  /* Deep Forest-Teal — dark accent panel and band */
+  --color-mustard: #e6dec5; /* Warm Mustard-Sand — accent panel */
+  --color-stone: #e4d4c3;   /* Warm Terracotta-Stone — accent panel */
+
+  /* ---- Palette roles (primary, secondary, tertiary, error, surfaces) ---- */
+  --color-primary: #005829;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #057338; /* Saudi Emerald — core brand accent */
+  --color-on-primary-container: #97f5ab;
+  --color-primary-fixed: #99f7ad;
+  --color-primary-fixed-dim: #7dda93;
+  --color-on-primary-fixed: #00210b;
+  --color-on-primary-fixed-variant: #005226;
+  --color-inverse-primary: #7dda93;
+
+  --color-secondary: #7b5804;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #fdcd74;
+  --color-on-secondary-container: #785501;
+  --color-secondary-fixed: #ffdea6;
+  --color-secondary-fixed-dim: #eec068;
+  --color-on-secondary-fixed: #271900;
+  --color-on-secondary-fixed-variant: #5e4200;
+
+  --color-tertiary: #2e524b;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #466a63;
+  --color-on-tertiary-container: #c1e8df;
+  --color-tertiary-fixed: #c3ebe1;
+  --color-tertiary-fixed-dim: #a7cec6;
+  --color-on-tertiary-fixed: #00201c;
+  --color-on-tertiary-fixed-variant: #294d47;
+
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  --color-background: #faf9f3;
+  --color-on-background: #1b1c19;
+  --color-surface: #faf9f3;
+  --color-surface-bright: #faf9f3;
+  --color-surface-dim: #dbdad4;
+  --color-surface-tint: #006d34;
+  --color-surface-variant: #e3e3dd;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f5f4ee;
+  --color-surface-container: #efeee8;
+  --color-surface-container-high: #e9e8e2;
+  --color-surface-container-highest: #e3e3dd;
+  --color-on-surface: #1b1c19;
+  --color-on-surface-variant: #3f493f;
+  --color-inverse-surface: #30312d;
+  --color-inverse-on-surface: #f2f1eb;
+  --color-outline: #6f7a6f;
+  --color-outline-variant: #becabc;
+
+  /* ---- Spacing scale: p-space-md, gap-gutter, px-margin … ---- */
+  --spacing-space-xs: 0.25rem;
+  --spacing-space-sm: 0.5rem;
+  --spacing-space-md: 1rem;
+  --spacing-space-lg: 1.5rem;
+  --spacing-space-xl: 2.5rem;
+  --spacing-gutter: 1.5rem;
+  --spacing-margin: 2rem;
+
+  /* ---- Radii: rounded-lg … rounded-3xl (bare `rounded` = 0.25rem) ---- */
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+
+  /* ---- Type families: Alexandria (display) + IBM Plex Sans Arabic (text) ---- */
+  --font-display-xl: "Alexandria", ui-sans-serif, system-ui, sans-serif;
+  --font-display-xl-mobile: "Alexandria", ui-sans-serif, system-ui, sans-serif;
+  --font-display-lg: "Alexandria", ui-sans-serif, system-ui, sans-serif;
+  --font-display-lg-mobile: "Alexandria", ui-sans-serif, system-ui, sans-serif;
+  --font-headline-lg: "Alexandria", ui-sans-serif, system-ui, sans-serif;
+  --font-headline-lg-mobile: "Alexandria", ui-sans-serif, system-ui, sans-serif;
+  --font-headline-md: "Alexandria", ui-sans-serif, system-ui, sans-serif;
+  --font-headline-sm: "Alexandria", ui-sans-serif, system-ui, sans-serif;
+  --font-title-lg: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-title-md: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-body-lg: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-body-md: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-body-sm: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-label-lg: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-label-md: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-label-sm: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+
+  /* ---- Type scale: text-* sets size, line-height, tracking and weight ---- */
+  --text-display-xl: 4.5rem;
+  --text-display-xl--line-height: 5rem;
+  --text-display-xl--letter-spacing: -0.025em;
+  --text-display-xl--font-weight: 800;
+
+  --text-display-xl-mobile: 2.25rem;
+  --text-display-xl-mobile--line-height: 2.75rem;
+  --text-display-xl-mobile--letter-spacing: -0.01em;
+  --text-display-xl-mobile--font-weight: 700;
+
+  --text-display-lg: 3.5rem;
+  --text-display-lg--line-height: 4rem;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-lg-mobile: 2.25rem;
+  --text-display-lg-mobile--line-height: 2.75rem;
+  --text-display-lg-mobile--letter-spacing: -0.01em;
+  --text-display-lg-mobile--font-weight: 700;
+
+  /* Headlines of the full-height heroes (.mh-hero-fit): the size follows the screen
+     height (svh), so the headline grows and shrinks with the hero it sits in. The vw
+     term holds it back on narrow-but-tall screens, and the upper limits are the largest
+     sizes at which each headline still sets in three lines inside the 1360px box. */
+  --text-display-xl-fluid: clamp(3.5rem, min(9svh, 5.6vw), 5rem);
+  /* 1.68, not tighter. This headline carries vowel marks. Measured on the rendered
+     glyphs: the deepest descender (final ي, 0.58em under the baseline) can sit
+     right over the tallest mark (tanween on ج, 0.98em above the next baseline),
+     so two lines run into each other below a line height of 1.55. 1.68 leaves a
+     clear gap (about a tenth of the type size) between those two glyphs. */
+  --text-display-xl-fluid--line-height: 1.68;
+  --text-display-xl-fluid--letter-spacing: -0.025em;
+  --text-display-xl-fluid--font-weight: 800;
+
+  --text-display-lg-fluid: clamp(2.75rem, min(6.6svh, 4.4vw), 3.5rem);
+  /* 1.3: without vowel marks the lines of this headline touch below 1.15. */
+  --text-display-lg-fluid--line-height: 1.3;
+  --text-display-lg-fluid--letter-spacing: -0.02em;
+  --text-display-lg-fluid--font-weight: 700;
+
+  --text-headline-lg: 2.5rem;
+  --text-headline-lg--line-height: 3rem;
+  --text-headline-lg--letter-spacing: -0.015em;
+  --text-headline-lg--font-weight: 700;
+
+  --text-headline-lg-mobile: 1.75rem;
+  --text-headline-lg-mobile--line-height: 2.25rem;
+  --text-headline-lg-mobile--font-weight: 700;
+
+  --text-headline-md: 1.75rem;
+  --text-headline-md--line-height: 2.25rem;
+  --text-headline-md--font-weight: 600;
+
+  --text-headline-sm: 1.375rem;
+  --text-headline-sm--line-height: 1.875rem;
+  --text-headline-sm--font-weight: 600;
+
+  --text-title-lg: 1.25rem;
+  --text-title-lg--line-height: 1.75rem;
+  --text-title-lg--font-weight: 600;
+
+  --text-title-md: 1.125rem;
+  --text-title-md--line-height: 1.625rem;
+  --text-title-md--font-weight: 600;
+
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.75rem;
+  --text-body-lg--font-weight: 400;
+
+  /* Hero lead paragraph on desktop (full-height heroes): one step above body-lg, so the
+     single sentence under a 56-80px headline does not read as small print. */
+  --text-body-xl: 1.25rem;
+  --text-body-xl--line-height: 2.125rem;
+  --text-body-xl--font-weight: 400;
+
+  --text-body-md: 1rem;
+  --text-body-md--line-height: 1.625rem;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.375rem;
+  --text-body-sm--font-weight: 400;
+
+  --text-label-lg: 0.875rem;
+  --text-label-lg--line-height: 1.25rem;
+  --text-label-lg--font-weight: 600;
+
+  --text-label-md: 0.75rem;
+  --text-label-md--line-height: 1rem;
+  --text-label-md--font-weight: 600;
+
+  --text-label-sm: 0.6875rem;
+  --text-label-sm--line-height: 0.875rem;
+  --text-label-sm--font-weight: 500;
+
+  /* ---- Baseline motion ---- */
+  --animate-pulse-dot: pulse-dot 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+  @keyframes pulse-dot {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.5;
+      transform: scale(1.25);
+    }
+  }
+}

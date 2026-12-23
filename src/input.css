@@ -1,52 +1,40 @@
-@import "tailwindcss";
+/*
+ * Single source stylesheet. Build: npm run build (src/input.css → assets/css/style.min.css).
+ * Class names are read from every PHP template and from the theme's scripts.
+ */
+@import "tailwindcss" source(none);
 
-/* Class names are read from every PHP template and from the theme's scripts. */
 @source "../**/*.php";
 @source "../assets/js/*.js";
 
-@theme {
-    /*
-     * Design tokens (brand colours, fonts, type scale) go here once the design is signed off.
-     * A token is both a utility and a CSS variable:
-     *   --color-brand: #...   ->   bg-brand, text-brand, var(--color-brand)
-     */
+@import "./css/fonts.css";
+@import "./css/tokens.css";
+@import "./css/base.css";
+@import "./css/shared.css";
+@import "./css/tones.css";
+@import "./css/shell.css";
+@import "./css/diagrams.css";
 
-    /* Width of the boxed content area in header, main and footer: max-w-site. */
-    --container-site: 80rem;
-}
+/* One file per band (a band = one finished section of a page). */
+@import "./css/bands/hero-strip.css";
+@import "./css/bands/hero-menu.css";
+@import "./css/bands/hero-stage.css";
+@import "./css/bands/story.css";
+@import "./css/bands/talent.css";
+@import "./css/bands/range.css";
+@import "./css/bands/workflow.css";
+@import "./css/bands/packages.css";
+@import "./css/bands/panels.css";
+@import "./css/bands/network.css";
+@import "./css/bands/closer-split.css";
+
+@import "./css/keyframes.css";
 
 /*
- * Only what utilities in the templates cannot do: markup that WordPress prints (logo, menus, editor content).
+ * Only what utilities in the templates cannot do: markup that WordPress prints (editor content).
  * Use logical properties and utilities (ms-, pe-, start-, border-s) so the same rules serve Arabic (RTL) and English (LTR).
  */
 @layer components {
-
-    /* Logo set in Appearance → Customize. */
-    .custom-logo {
-        @apply max-h-14 w-auto;
-    }
-
-    /* Header and footer menus: printed by wp_nav_menu(). */
-    .site-nav ul {
-        @apply flex flex-col gap-1 pt-2 md:flex-row md:items-center md:gap-6 md:pt-0;
-    }
-
-    .site-nav a {
-        @apply block py-2 font-medium hover:underline;
-    }
-
-    .site-nav a[aria-current="page"] {
-        @apply font-semibold;
-    }
-
-    .footer-nav ul {
-        @apply flex flex-wrap gap-x-6 gap-y-2;
-    }
-
-    .footer-nav a {
-        @apply hover:underline;
-    }
-
     /* Editor content (the_content): Tailwind's reset removes all default spacing, sizes and list markers. */
     .entry-content {
         @apply leading-relaxed;
@@ -89,6 +77,6 @@
     }
 
     .entry-content blockquote {
-        @apply border-s-4 border-neutral-300 ps-4;
+        @apply border-s-4 border-outline-variant ps-4;
     }
 }

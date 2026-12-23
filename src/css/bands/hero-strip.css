@@ -1,0 +1,79 @@
+/* Band: hero_strip — centred headline over a drifting strip of reels. */
+@layer components {
+  /* ---------- Full-height hero ----------
+   * From 64rem (lg) up the hero is at least one screen tall: the viewport height
+   * minus the sticky header (4.75rem), capped at 63rem so very tall monitors do
+   * not stretch it. svh keeps it steady while a mobile browser bar slides. The
+   * boxed container inside becomes a column, and the reel strip takes the spare
+   * height (lg:flex-1 in the markup). Below 64rem the hero keeps its natural height.
+   */
+  @media (min-width: 64rem) {
+    .mh-hero-fit {
+      display: flex;
+      min-height: min(calc(100svh - 4.75rem), 63rem);
+    }
+
+    .mh-hero-fit > * {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      width: 100%;
+    }
+  }
+
+  /* ---------- Drifting reel strip ----------
+   * The track holds its list twice and slides by
+   * exactly one list (each list ends with one gap, so the join has no seam). The
+   * track is laid over the strip, so the strip's own height is what sizes the
+   * frames; each frame is as tall as the strip and its ratio sets its width. The
+   * strip is clipped flat at both ends, on the page's two edge lines.
+   */
+  .mh-strip {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mh-strip__track {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    display: flex;
+    width: max-content;
+    animation: mh-ticker 80s linear infinite;
+    will-change: transform;
+  }
+
+  html[dir="ltr"] .mh-strip__track {
+    animation-name: mh-ticker-ltr;
+  }
+
+  .mh-strip__list {
+    display: flex;
+    flex-shrink: 0;
+    gap: 1rem;
+    height: 100%;
+    padding-inline-end: 1rem;
+  }
+
+  .mh-strip__tile {
+    position: relative;
+    flex: none;
+    height: 100%;
+    overflow: hidden;
+    background: var(--mh-tone-inset, var(--color-sand));
+  }
+
+  .mh-strip:hover .mh-strip__track {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mh-strip__track {
+      animation: none;
+    }
+
+    .mh-strip__list[aria-hidden="true"] {
+      display: none;
+    }
+  }
+}

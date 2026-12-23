@@ -1,0 +1,82 @@
+/* Band: closer_split — two panes that lean toward the one in use. */
+@layer components {
+  /* ---------- 8. Conversion closer: fluid flex-bias split ----------
+   * From 768px the two paths sit side by side and the hovered / focused one
+   * takes a little more room. The copy block has a fixed measure taken from the
+   * split's own width (container query units), so its lines never re-wrap while
+   * the panes shift.
+   */
+  .mh-split {
+    container-type: inline-size;
+  }
+
+  @media (min-width: 48rem) {
+    .mh-split {
+      display: flex;
+    }
+
+    .mh-split__pane {
+      --mh-split-bias: 1.2;
+      flex: 1 1 0%;
+      min-width: 0;
+      transition: flex-grow 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mh-split__pane:focus-within {
+      flex-grow: var(--mh-split-bias);
+    }
+
+    .mh-split__inner {
+      /* half the split minus the pane's side padding (2 x 3rem) */
+      width: min(26rem, calc(50cqw - 6rem));
+    }
+  }
+
+  @media (min-width: 48rem) and (hover: hover) {
+    .mh-split__pane:hover {
+      flex-grow: var(--mh-split-bias);
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .mh-split__pane {
+      --mh-split-bias: 1.5;
+    }
+  }
+
+  /* ---------- Conversion closer: 7:5 resting split ----------
+   * Variant of .mh-split. From 1024px the panes rest at 7:5 and the hovered /
+   * focused one gains one share (8:5 or 7:6). Each copy block is as wide as its
+   * pane at its narrowest (7/13 and 5/13 of the split, minus the side padding),
+   * so no line re-wraps while the panes shift.
+   */
+  @media (min-width: 64rem) {
+    .mh-split--75 > .mh-split__pane {
+      --mh-split-rest: 7;
+      flex-grow: var(--mh-split-rest);
+    }
+
+    .mh-split--75 > .mh-split__pane + .mh-split__pane {
+      --mh-split-rest: 5;
+    }
+
+    .mh-split--75 > .mh-split__pane:focus-within {
+      flex-grow: calc(var(--mh-split-rest) + 1);
+    }
+
+    .mh-split--75 > .mh-split__pane .mh-split__inner {
+      width: min(30rem, calc(53.8cqw - 6rem));
+    }
+
+    .mh-split--75 > .mh-split__pane + .mh-split__pane .mh-split__inner {
+      width: min(26rem, calc(38.4cqw - 6rem));
+    }
+  }
+
+  @media (min-width: 64rem) and (hover: hover) {
+    .mh-split--75 > .mh-split__pane:hover {
+      flex-grow: calc(var(--mh-split-rest) + 1);
+    }
+  }
+
+}

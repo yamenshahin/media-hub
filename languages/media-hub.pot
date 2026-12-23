@@ -2,14 +2,14 @@
 # This file is distributed under the GNU General Public License v3 or later..
 msgid ""
 msgstr ""
-"Project-Id-Version: Media & Marketing Hub Theme 1.0.0\n"
+"Project-Id-Version: Media & Marketing Hub Theme 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/media-hub\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-14T22:14:32+00:00\n"
+"POT-Creation-Date: 2026-12-23T05:08:56+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: media-hub\n"
@@ -39,27 +39,202 @@ msgstr ""
 msgid "https://github.com/yamenshahin"
 msgstr ""
 
-#: footer.php:16
-#: functions.php:26
+#: footer.php:22
+#: functions.php:36
 msgid "Footer menu"
 msgstr ""
 
-#: functions.php:25
+#: functions.php:35
 msgid "Header menu"
 msgstr ""
 
-#: header.php:24
+#: header.php:28
 msgid "Skip to content"
-msgstr ""
-
-#: header.php:44
-msgid "Menu"
 msgstr ""
 
 #: header.php:52
 msgid "Main menu"
 msgstr ""
 
+#: header.php:62
+#: template-parts/site/cart.php:37
+msgid "Cart"
+msgstr ""
+
+#: header.php:79
+#: header.php:80
+msgid "Open the menu"
+msgstr ""
+
+#: header.php:80
+msgid "Close the menu"
+msgstr ""
+
+#: header.php:88
+msgid "Phone menu"
+msgstr ""
+
+#. translators: 1: amount, 2: currency label
+#: inc/site.php:59
+#, php-format
+msgctxt "price"
+msgid "%1$s %2$s"
+msgstr ""
+
 #: index.php:35
 msgid "Nothing found."
+msgstr ""
+
+#: template-parts/bands/dispatch.php:57
+msgid "Choose your content"
+msgstr ""
+
+#. translators: %s: the expert's role
+#: template-parts/bands/experts.php:44
+#, php-format
+msgid "A consultation session with %s."
+msgstr ""
+
+#. translators: %s: the expert's role
+#: template-parts/bands/experts.php:46
+#, php-format
+msgid "Book a session with %s"
+msgstr ""
+
+#. translators: %s: price with currency
+#: template-parts/bands/hero-menu.php:80
+#: template-parts/bands/panels.php:73
+#: template-parts/bands/story.php:118
+#, php-format
+msgid "From %s"
+msgstr ""
+
+#. translators: 1: booking label, 2: price with currency
+#: template-parts/bands/network.php:72
+#, php-format
+msgid "%1$s from %2$s"
+msgstr ""
+
+#: template-parts/bands/packages.php:28
+#: template-parts/bands/workflow.php:41
+msgid "Add to cart"
+msgstr ""
+
+#: template-parts/bands/packages.php:29
+msgid "Added to cart ✓"
+msgstr ""
+
+#: template-parts/bands/panels.php:122
+msgctxt "before \"from <price>\""
+msgid "Starts"
+msgstr ""
+
+#: template-parts/bands/range.php:51
+msgid "Groups"
+msgstr ""
+
+#: template-parts/bands/story.php:94
+msgid "Solutions"
+msgstr ""
+
+#: template-parts/bands/talent.php:63
+#: template-parts/bands/talent.php:65
+msgid "Watch the reel"
+msgstr ""
+
+#: template-parts/bands/talent.php:63
+msgid "Close the reel"
+msgstr ""
+
+#: template-parts/bands/workflow.php:42
+msgctxt "short label in a demo scene"
+msgid "Added ✓"
+msgstr ""
+
+#. translators: 1: discount in percent, 2: number of services
+#: template-parts/bands/workflow.php:77
+#, php-format
+msgid "%1$s%% off %2$s services"
+msgstr ""
+
+#. translators: %s: price with currency
+#: template-parts/bands/workflow.php:80
+#, php-format
+msgid "Total %s"
+msgstr ""
+
+#: template-parts/bands/workflow.php:82
+msgctxt "short label in a demo scene"
+msgid "Cart"
+msgstr ""
+
+#. translators: %s: discount in percent
+#: template-parts/site/cart.php:18
+#, php-format
+msgid "Bundle discount (%s%%)"
+msgstr ""
+
+#. translators: %s: discount in percent
+#: template-parts/site/cart.php:20
+#, php-format
+msgid "Add one more service to unlock %s%% off"
+msgstr ""
+
+#. translators: %s: discount in percent
+#: template-parts/site/cart.php:22
+#, php-format
+msgid "Add two services to unlock %s%% off the cart"
+msgstr ""
+
+#. translators: {name} and {qty} are filled in by the script: keep them as they are.
+#: template-parts/site/cart.php:25
+msgid "{name} × {qty}"
+msgstr ""
+
+#. translators: {total} is filled in by the script: keep it as it is. %s: currency label.
+#: template-parts/site/cart.php:27
+#, php-format
+msgid "Total: {total} %s"
+msgstr ""
+
+#. translators: %s: discount in percent
+#: template-parts/site/cart.php:29
+#, php-format
+msgid "after the %s%% bundle discount"
+msgstr ""
+
+#: template-parts/site/cart.php:41
+msgid "Close the cart"
+msgstr ""
+
+#: template-parts/site/cart.php:47
+msgid "Your cart is empty. Pick a package to start."
+msgstr ""
+
+#: template-parts/site/cart.php:51
+msgid "Subtotal"
+msgstr ""
+
+#: template-parts/site/cart.php:64
+msgid "Total"
+msgstr ""
+
+#: template-parts/site/cart.php:74
+msgid "Checkout"
+msgstr ""
+
+#: template-parts/site/cart.php:87
+msgid "Decrease quantity"
+msgstr ""
+
+#: template-parts/site/cart.php:89
+msgid "Increase quantity"
+msgstr ""
+
+#: template-parts/site/cart.php:90
+msgid "Remove from the cart"
+msgstr ""
+
+#: template-parts/site/request-form.php:38
+msgid "Close the request form"
 msgstr ""
