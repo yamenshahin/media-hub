@@ -77,6 +77,7 @@ media-hub/
 ├── header.php                 # Document head, brand marks, sticky header, phone menu
 ├── index.php                  # Semantic fallback loop template
 ├── page.php                   # Pages: the page's bands in order
+├── screenshot.png             # Theme thumbnail shown under Appearance → Themes (a drawing, no site content)
 ├── package.json               # Tailwind CSS v4 CLI build & watch scripts
 └── style.css                  # WordPress theme metadata header only (not enqueued)
 ```
