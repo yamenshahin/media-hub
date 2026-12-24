@@ -378,7 +378,53 @@ function mh_service_bands(int $id): array
 	return $bands;
 }
 
-/** Where a service's main button goes and what it says: its packages, else its single services, else the order form. */
+/**
+ * What a service's hero sells: one named item at its own price, which the hero's button (and the empty order bar's)
+ * adds to the order at once. The package marked most requested; the middle package when none is marked; on a
+ * service without packages, the single service behind its "from" price. Null for a service sold by quote.
+ * ['id' => the item's cart ID, 'name', 'price'].
+ */
+function mh_service_lead(array $service): ?array
+{
+	$packages = $service['packages'];
+	$pick = null;
+	foreach ($packages as $package) {
+		if ($package['featured']) {
+			$pick = $package;
+			break;
+		}
+	}
+	if (!$pick && $packages) {
+		$pick = $packages[min(1, count($packages) - 1)];
+	}
+	if ($pick && $pick['price'] > 0) {
+		return ['id' => $pick['id'], 'name' => mh_service_text($pick['name'], $service), 'price' => $pick['price']];
+	}
+	if ($service['from'] !== null) {
+		foreach ($service['items'] as $item) {
+			if (abs($item['price'] - $service['from']) < 0.005) {
+				return ['id' => $item['id'], 'name' => mh_service_text($item['name'], $service), 'price' => $item['price']];
+			}
+		}
+	}
+
+	return null;
+}
+
+/**
+ * The hero's second link, [address, words] or null: to the packages; to the single services when there are several
+ * and no packages; none when the service sells one thing.
+ */
+function mh_service_more(array $service): ?array
+{
+	if ($service['packages']) {
+		return ['#packages', __('Choose your package', 'media-hub')];
+	}
+
+	return count($service['items']) > 1 ? ['#menu', __('Choose your service', 'media-hub')] : null;
+}
+
+/** Where a service's own way in leads and what it says: its packages, else its single services, else the order form. */
 function mh_service_buy(array $service): array
 {
 	if ($service['packages']) {

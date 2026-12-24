@@ -2039,7 +2039,7 @@
                             "name": "publish",
                             "aria-label": "",
                             "type": "group",
-                            "instructions": "The rows are the platforms entered under Site facts.",
+                            "instructions": "The rows are platforms entered under Site facts: the ones picked here, in this order, or the ones of the network when none is picked. The counter follows the number of rows.",
                             "required": 0,
                             "conditional_logic": 0,
                             "wrapper": {
@@ -2140,6 +2140,29 @@
                                         "class": "",
                                         "id": ""
                                     }
+                                },
+                                {
+                                    "key": "field_mh_workflow_publish_platforms",
+                                    "label": "Platforms",
+                                    "name": "platforms",
+                                    "aria-label": "",
+                                    "type": "select",
+                                    "instructions": "Platforms from Site facts, in the order they are picked here. Empty: the ones marked \"in the network\".",
+                                    "required": 0,
+                                    "conditional_logic": 0,
+                                    "wrapper": {
+                                        "width": "",
+                                        "class": "",
+                                        "id": ""
+                                    },
+                                    "choices": {},
+                                    "default_value": [],
+                                    "allow_null": 0,
+                                    "multiple": 1,
+                                    "ui": 1,
+                                    "ajax": 0,
+                                    "return_format": "value",
+                                    "placeholder": ""
                                 }
                             ]
                         },
@@ -4030,7 +4053,7 @@
                         },
                         {
                             "key": "field_mh_dispatch_outputs",
-                            "label": "Outputs (platforms, press, languages, video)",
+                            "label": "Outputs (platforms, press, video)",
                             "name": "outputs",
                             "aria-label": "",
                             "type": "repeater",
@@ -4043,8 +4066,8 @@
                                 "id": ""
                             },
                             "layout": "table",
-                            "min": 4,
-                            "max": 4,
+                            "min": 3,
+                            "max": 3,
                             "button_label": "Add row",
                             "sub_fields": [
                                 {
@@ -4267,7 +4290,7 @@
                             "name": "nodes",
                             "aria-label": "",
                             "type": "repeater",
-                            "instructions": "",
+                            "instructions": "Three or four. An odd last one takes the full row.",
                             "required": 0,
                             "conditional_logic": 0,
                             "wrapper": {
@@ -4276,7 +4299,7 @@
                                 "id": ""
                             },
                             "layout": "block",
-                            "min": 4,
+                            "min": 3,
                             "max": 4,
                             "button_label": "Add row",
                             "collapsed": "field_mh_blueprint_nodes_title",
@@ -8484,5 +8507,5 @@
     "active": true,
     "description": "The bands a page is made of.",
     "show_in_rest": 0,
-    "modified": 1798098923
+    "modified": 1798108583
 }

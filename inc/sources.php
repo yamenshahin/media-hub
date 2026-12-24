@@ -94,7 +94,7 @@ function mh_platform_rows(): array
 	return $rows;
 }
 
-/** The platforms an advertiser can book: the rows marked "in the network" (network band, publish scene). */
+/** The platforms an advertiser can book: the rows marked "in the network" (the network band; the publish scene when it picks none). */
 function mh_platforms(): array
 {
 	return array_values(array_filter(mh_platform_rows(), static fn($row) => $row['in_network']));
@@ -114,15 +114,18 @@ function mh_departments($keys): array
 	return $picked;
 }
 
-// The ledger band's "Departments" choice lists the platforms of Site facts. Filled in when the field is drawn on
-// the edit screen only, so the names never reach acf-json/.
-add_filter('acf/prepare_field/key=field_mh_reach_departments', function ($field) {
-	if (is_array($field)) {
-		$field['choices'] = array_filter(array_column(mh_platform_rows(), 'name', 'key'), 'strlen', ARRAY_FILTER_USE_KEY);
-	}
+// The ledger band's "Departments" choice and the publish scene's "Platforms" choice list the platforms of Site
+// facts. Filled in when the field is drawn on the edit screen only, so the names never reach acf-json/.
+foreach (['field_mh_reach_departments', 'field_mh_workflow_publish_platforms'] as $mh_key) {
+	add_filter('acf/prepare_field/key=' . $mh_key, function ($field) {
+		if (is_array($field)) {
+			$field['choices'] = array_filter(array_column(mh_platform_rows(), 'name', 'key'), 'strlen', ARRAY_FILTER_USE_KEY);
+		}
 
-	return $field;
-});
+		return $field;
+	});
+}
+unset($mh_key);
 
 /**
  * A figure as it is written ("+3.6M") in its parts: prefix, number, suffix, and its value as a number (K, M and B

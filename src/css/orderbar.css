@@ -66,3 +66,29 @@
 body:has(.mh-orderbar) footer {
   padding-bottom: 7rem;
 }
+
+/* Empty cart, on phones: the item's name over its price, the button beside both. In one row the name was left 23 to
+   39px wide at 375px, too little to read what the button adds. The bar keeps its height. */
+@media (max-width: 639px) {
+  .mh-orderbar__empty.pkg-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 0.75rem;
+    padding-block: 0.5rem;
+  }
+  .mh-orderbar__empty.pkg-card > .pkg-name {
+    grid-area: 1 / 1;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  .mh-orderbar__empty.pkg-card > p:not(.pkg-name) {
+    grid-area: 2 / 1;
+  }
+  .mh-orderbar__empty.pkg-card > p:not(.pkg-name) > span:first-child {
+    font-size: 1.125rem;
+    line-height: 1.3;
+  }
+  .mh-orderbar__empty.pkg-card > .add-to-cart {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+  }
+}

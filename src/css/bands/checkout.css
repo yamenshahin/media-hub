@@ -1,7 +1,7 @@
 /* ==========================================================================
    Band: checkout — the shop's checkout and its order-received view.
    .mh-steps: the three stages of an order, as a line of words.
-   .mh-step: a numbered part of the form. .mh-pay / .mh-check: a payment
+   .mh-step: a numbered part of the form. .mh-pay / .mh-agree: a payment
    method and the terms box, with square marks (sharp corners, no borders).
    .mh-summary: the order's lines and totals (on deep forest beside the form,
    and in its light form on the order-received view). .mh-details: the buyer.
@@ -118,12 +118,12 @@
   background: var(--color-mustard);
 }
 .mh-pay:has(input:focus-visible),
-.mh-check:has(input:focus-visible) {
+.mh-agree:has(input:focus-visible) {
   outline: 2px solid var(--color-primary-container);
   outline-offset: 2px;
 }
 .mh-pay__mark,
-.mh-check__mark {
+.mh-agree__mark {
   width: 1.25rem;
   height: 1.25rem;
   margin-top: 0.25rem;
@@ -134,11 +134,24 @@
     box-shadow 0.2s ease;
 }
 .mh-pay input:checked + .mh-pay__mark,
-.mh-check input:checked + .mh-check__mark {
+.mh-agree input:checked + .mh-agree__mark {
   background: var(--color-primary-container);
   box-shadow:
     inset 0 0 0 2px var(--color-primary-container),
     inset 0 0 0 5px var(--color-canvas);
+}
+/* A method's own logo sits at the row's end. A row that waits for the script (a wallet the device may not have)
+   stays out of the way: the row's own display would otherwise show it. */
+.mh-pay:has(.mh-pay__logo) {
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+}
+.mh-pay__logo {
+  align-self: center;
+  width: auto;
+  height: 1.5rem;
+}
+.mh-pay[hidden] {
+  display: none;
 }
 .mh-pay__name {
   display: block;
@@ -156,21 +169,21 @@
 }
 
 /* ---- The terms box ---- */
-.mh-check {
+.mh-agree {
   display: grid;
   grid-template-columns: 1.25rem minmax(0, 1fr);
   align-items: start;
   gap: 0.375rem 1rem;
   cursor: pointer;
 }
-.mh-check input[aria-invalid="true"] + .mh-check__mark {
+.mh-agree input[aria-invalid="true"] + .mh-agree__mark {
   background: var(--color-error-container);
   box-shadow: inset 0 0 0 2px var(--color-error);
 }
-.mh-check__error {
+.mh-agree__error {
   grid-column: 2;
 }
-.mh-check input[aria-invalid="true"] ~ .mh-check__error {
+.mh-agree input[aria-invalid="true"] ~ .mh-agree__error {
   display: block;
 }
 

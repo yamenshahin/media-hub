@@ -7,7 +7,14 @@
  * The order is changed in the header's cart sheet ("edit"). An empty cart shows one line and the way back to the
  * services. The form is the theme's own: the script checks it and posts it to the shop's checkout, which validates
  * it again, creates the order and hands it to the payment method (assets/js/site.js, "Band: checkout"). The payment
- * rows are the shop's available methods, with their own names and notes.
+ * rows are the shop's available methods, each with its own name, note and logo; a method that only works with Apple
+ * Pay stays hidden until the script finds the device has it. A method may send the buyer away to pay: the script
+ * goes where the method points. When the buyer comes back with a payment that failed, the line beside the button
+ * says why (the shop's queued notices, and the reason such a method puts in the address), and the page opens on it.
+ *
+ * Pay-for-order view (the same page, at the shop's order-pay address, for an order that already exists: one made by
+ * hand, or one whose payment failed): that order's lines and total, the payment rows and a pay button. Its form is
+ * the shop's own pay form in the band's markup, sent the plain way, so the shop pays it as it pays any order.
  *
  * Order-received view (the same page, at the address a placed order lands on): the three stages all done, the
  * headline and the order's number on deep forest; what happens now, as numbered steps; then the order's lines and
@@ -46,6 +53,63 @@ $line = static function (array $row) use ($currency): string {
 		. '<span class="mh-summary__qty">' . esc_html(mh_amount($row['unit'])) . ' ' . esc_html($currency) . ' × ' . (int) $row['qty'] . '</span>'
 		. '</li>';
 };
+$label = 'font-label-lg text-label-lg text-ink';
+$field = 'bg-sand px-4 py-3 font-body-md text-body-md text-ink placeholder:text-outline aria-[invalid=true]:bg-error-container';
+$error = 'hidden font-label-md text-label-md text-error peer-aria-[invalid=true]:block';
+$link = 'underline decoration-brass decoration-2 underline-offset-4 transition-colors duration-200 hover:text-primary-container';
+$doc = static fn(int $page): string => $page ? '<a class="' . esc_attr($link) . '" href="' . esc_url((string) get_permalink($page)) . '">' . esc_html(get_the_title($page)) . '</a>' : '';
+
+// The payment rows. A wallet row waits, hidden, for the script; the first other row is the one chosen.
+$payment_rows = static function (array $rows): void {
+	$chosen = '';
+	foreach ($rows as $row) {
+		if (!$row['wallet']) {
+			$chosen = $row['id'];
+			break;
+		}
+	}
+	foreach ($rows as $row) {
+		?>
+		<label class="mh-pay" data-method="<?php echo esc_attr($row['id']); ?>"<?php echo $row['wallet'] ? ' data-wallet="apple-pay" hidden' : ''; ?>>
+			<input class="sr-only" type="radio" name="payment_method" value="<?php echo esc_attr($row['id']); ?>"<?php checked($row['id'], $chosen); ?>>
+			<span class="mh-pay__mark" aria-hidden="true"></span>
+			<span>
+				<span class="mh-pay__name"><?php echo esc_html($row['name']); ?></span>
+				<?php if ($row['note'] !== ''): ?>
+					<span class="mh-pay__note"><?php echo esc_html($row['note']); ?></span>
+				<?php endif; ?>
+			</span>
+			<?php if ($row['logo'] !== ''): ?>
+				<img class="mh-pay__logo" src="<?php echo esc_url($row['logo']); ?>" alt="" decoding="async">
+			<?php endif; ?>
+		</label>
+		<?php
+	}
+};
+
+// The terms box, with its links to the two documents.
+$terms_box = static function (string $error_id) use ($doc, $error): void {
+	?>
+	<label class="mh-agree">
+		<input class="peer sr-only" type="checkbox" name="terms" value="1" required aria-describedby="<?php echo esc_attr($error_id); ?>">
+		<span class="mh-agree__mark" aria-hidden="true"></span>
+		<?php /* translators: 1: link to the terms, 2: link to the privacy policy */ ?>
+		<span class="font-body-md text-body-md text-ink"><?php echo wp_kses(sprintf(__('I agree to the %1$s and the %2$s', 'media-hub'), $doc((int) wc_terms_and_conditions_page_id()), $doc((int) wc_privacy_policy_page_id())), ['a' => ['class' => true, 'href' => true]]); ?></span>
+		<span class="mh-agree__error <?php echo esc_attr($error); ?>" id="<?php echo esc_attr($error_id); ?>"><?php esc_html_e('Agree to the terms to place the order.', 'media-hub'); ?></span>
+	</label>
+	<?php
+};
+
+// What the page has to say when it opens (a failed payment, the shop's notices), for the line beside the button.
+$messages = mh_shop_is_received() ? [] : mh_shop_checkout_messages();
+$status_text = implode(' ', array_column($messages, 'text'));
+$status_error = (bool) array_filter(array_column($messages, 'error'));
+$status = static function (string $idle) use ($status_text, $status_error): void {
+	?>
+	<p class="font-label-md text-label-md text-on-surface-variant data-[state=error]:text-error" data-form-status role="status" data-idle="<?php echo esc_attr($idle); ?>"<?php echo $status_error ? ' data-state="error"' : ''; ?>><?php echo esc_html($status_text !== '' ? $status_text : $idle); ?></p>
+	<?php
+};
+
 $stages = static function (int $current, string $class) use ($steps): void {
 	?>
 	<ol class="<?php echo esc_attr($class); ?>" aria-label="<?php esc_attr_e('Stages of the order', 'media-hub'); ?>">
@@ -145,18 +209,111 @@ if (mh_shop_is_received()):
 	return;
 endif;
 
+// ---- The pay-for-order view ----------------------------------------------------------------------------------
+if (mh_shop_is_pay()):
+	$pay = mh_shop_pay_order();
+	$order = $pay ? $pay['order'] : null;
+	$pay_title = WC()->query->get_endpoint_title('order-pay');
+	$pay_title = $pay_title !== '' ? $pay_title : $page_title;
+	$rows = $pay && $pay['can_pay'] ? mh_shop_payment_rows((int) $pay['id']) : [];
+	?>
+	<section class="w-full bg-canvas pt-10 pb-16 lg:pt-16 lg:pb-28" id="<?php echo esc_attr($id); ?>" data-band="checkout" data-view="pay" aria-labelledby="<?php echo esc_attr($title_id); ?>">
+		<div class="max-w-[1360px] mx-auto px-4 md:px-8">
+			<nav class="mh-enter font-label-lg text-label-lg text-on-surface-variant" aria-label="<?php esc_attr_e('Breadcrumb', 'media-hub'); ?>">
+				<?php if ($services_url !== ''): ?>
+					<a class="transition-colors duration-200 hover:text-ink" href="<?php echo esc_url($services_url); ?>"><?php echo esc_html($services_title); ?></a>
+					<span class="mx-2 text-outline-variant" aria-hidden="true">/</span>
+				<?php endif; ?>
+				<span class="text-secondary"><?php echo esc_html($pay_title); ?></span>
+			</nav>
+			<div class="mt-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+				<h1 id="<?php echo esc_attr($title_id); ?>" class="mh-checkout__title mh-enter font-display-lg text-[2.5rem] font-bold tracking-[-0.02em] text-ink [--i:1] sm:text-[3.25rem] lg:text-[4rem]"><?php echo esc_html($pay_title); ?></h1>
+				<?php $stages(1, 'mh-steps mh-enter [--i:2]'); ?>
+			</div>
+
+			<?php if (!$order || !$pay['can_pay']): ?>
+				<?php // No order of this address to pay: one line, in the shop's own words, and the way on. ?>
+				<div class="mt-10 bg-sand p-8 lg:mt-14 lg:p-14">
+					<p class="max-w-xl font-body-lg text-body-lg text-on-surface-variant"><?php echo esc_html($order ? $pay['message'] : __('Sorry, this order is invalid and cannot be paid for.', 'woocommerce')); ?></p>
+					<?php if ($order && !is_user_logged_in() && !current_user_can('pay_for_order', (int) $pay['id'])): ?>
+						<a class="mh-spark mt-8 inline-flex items-center gap-2.5 bg-primary-container px-8 py-4 font-label-lg text-label-lg text-on-primary transition-colors duration-200 hover:bg-primary" href="<?php echo esc_url(wc_get_page_permalink('myaccount')); ?>">
+							<span><?php echo esc_html(get_the_title(wc_get_page_id('myaccount'))); ?></span>
+							<?php echo $bird; // phpcs:ignore WordPress.Security.EscapeOutput ?>
+						</a>
+					<?php elseif (is_array($band['empty_button'] ?? null) && !empty($band['empty_button']['title'])): ?>
+						<a class="mh-spark mt-8 inline-flex items-center gap-2.5 bg-primary-container px-8 py-4 font-label-lg text-label-lg text-on-primary transition-colors duration-200 hover:bg-primary" <?php echo mh_link_attrs($band['empty_button']); // phpcs:ignore WordPress.Security.EscapeOutput ?>>
+							<span><?php echo esc_html($band['empty_button']['title']); ?></span>
+							<?php echo $bird; // phpcs:ignore WordPress.Security.EscapeOutput ?>
+						</a>
+					<?php endif; ?>
+				</div>
+			<?php else: ?>
+				<?php // The shop's own pay form (woocommerce_pay, its nonce, the chosen method, the terms), in the band's markup. ?>
+				<form class="mt-10 grid grid-cols-1 gap-10 lg:mt-14 lg:grid-cols-12 lg:gap-8" method="post" novalidate data-pay-form>
+					<input type="hidden" name="woocommerce_pay" value="1">
+					<input type="hidden" name="terms-field" value="1">
+					<?php wp_nonce_field('woocommerce-pay', 'woocommerce-pay-nonce'); ?>
+
+					<aside class="lg:col-span-5 lg:col-start-8 lg:row-start-1" aria-labelledby="<?php echo esc_attr($id); ?>-summary-title">
+						<div class="mh-summary bg-forest p-6 text-on-tertiary lg:sticky lg:top-28 lg:p-10">
+							<div class="flex items-baseline justify-between gap-4">
+								<h2 id="<?php echo esc_attr($id); ?>-summary-title" class="mh-checkout__title font-headline-md text-headline-sm md:text-headline-md"><?php esc_html_e('Your order', 'media-hub'); ?></h2>
+								<span class="font-label-lg text-label-lg tabular-nums text-secondary-container" dir="ltr"><?php echo esc_html($order['ref']); ?></span>
+							</div>
+							<ul class="mh-summary__lines mt-6">
+								<?php foreach ($order['lines'] as $row): ?>
+									<?php echo $line($row); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+								<?php endforeach; ?>
+							</ul>
+							<dl class="mh-summary__totals">
+								<div><dt><?php esc_html_e('Subtotal', 'media-hub'); ?></dt><dd><span><?php echo esc_html(mh_amount($order['subtotal'])); ?></span> <?php echo esc_html($currency); ?></dd></div>
+								<?php if ($order['discount'] > 0): ?>
+									<div><dt><?php echo esc_html($discount_label); ?></dt><dd><span><?php echo esc_html(mh_amount($order['discount'])); ?></span>− <?php echo esc_html($currency); ?></dd></div>
+								<?php endif; ?>
+								<div class="mh-summary__total"><dt><?php esc_html_e('Total', 'media-hub'); ?></dt><dd><span><?php echo esc_html(mh_amount($order['total'])); ?></span> <span class="mh-summary__unit"><?php echo esc_html($currency); ?></span></dd></div>
+							</dl>
+							<?php if ($t('summary_note') !== ''): ?>
+								<p class="mt-6 font-label-md text-label-md tabular-nums opacity-75"><?php echo esc_html($t('summary_note')); ?></p>
+							<?php endif; ?>
+						</div>
+					</aside>
+
+					<div class="lg:col-span-7 lg:col-start-1 lg:row-start-1 lg:pe-10">
+						<div class="mh-step" role="radiogroup" aria-labelledby="<?php echo esc_attr($id); ?>-step-payment">
+							<span class="mh-step__no" aria-hidden="true">01</span>
+							<h2 class="mh-step__title" id="<?php echo esc_attr($id); ?>-step-payment"><?php esc_html_e('Payment method', 'media-hub'); ?></h2>
+							<div class="mh-step__body grid gap-2">
+								<?php $payment_rows($rows); ?>
+							</div>
+						</div>
+
+						<div class="mh-step mh-step--close">
+							<div class="mh-step__body">
+								<?php $terms_box($id . '-terms-error'); ?>
+								<div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+									<button class="mh-spark inline-flex items-center gap-3 bg-primary-container px-8 py-4 font-label-lg text-label-lg text-on-primary transition-colors duration-200 hover:bg-primary aria-busy:cursor-progress aria-busy:opacity-70" type="submit">
+										<span><?php echo esc_html(apply_filters('woocommerce_pay_order_button_text', __('Pay for order', 'woocommerce'))); ?></span>
+										<span class="tabular-nums opacity-90"><span><?php echo esc_html(mh_amount($order['total'])); ?></span> <?php echo esc_html($currency); ?></span>
+										<?php echo $bird; // phpcs:ignore WordPress.Security.EscapeOutput ?>
+									</button>
+									<?php $status($t('note')); ?>
+								</div>
+							</div>
+						</div>
+					</div>
+				</form>
+			<?php endif; ?>
+		</div>
+	</section>
+	<?php
+	return;
+endif;
+
 // ---- The checkout view -------------------------------------------------------------------------------------
 $cart = mh_shop_cart();
 $filled = (bool) $cart['lines'];
 $form = (array) mh_site('request', []);
-$gateways = WC()->payment_gateways() ? WC()->payment_gateways()->get_available_payment_gateways() : [];
-$terms_page = (int) wc_terms_and_conditions_page_id();
-$privacy_page = (int) wc_privacy_policy_page_id();
-$link = 'underline decoration-brass decoration-2 underline-offset-4 transition-colors duration-200 hover:text-primary-container';
-$doc = static fn(int $page): string => $page ? '<a class="' . esc_attr($link) . '" href="' . esc_url((string) get_permalink($page)) . '">' . esc_html(get_the_title($page)) . '</a>' : '';
-$label = 'font-label-lg text-label-lg text-ink';
-$field = 'bg-sand px-4 py-3 font-body-md text-body-md text-ink placeholder:text-outline aria-[invalid=true]:bg-error-container';
-$error = 'hidden font-label-md text-label-md text-error peer-aria-[invalid=true]:block';
+$rows = mh_shop_payment_rows();
 $optional = '<span class="font-label-md text-label-md text-on-surface-variant">' . esc_html__('(optional)', 'media-hub') . '</span>';
 ?>
 <section class="w-full bg-canvas pt-10 pb-16 lg:pt-16 lg:pb-28" id="<?php echo esc_attr($id); ?>" data-band="checkout" data-view="checkout" data-state="<?php echo $filled ? 'filled' : 'empty'; ?>" aria-labelledby="<?php echo esc_attr($title_id); ?>">
@@ -175,6 +332,10 @@ $optional = '<span class="font-label-md text-label-md text-on-surface-variant">'
 
 		<?php // Empty cart: shown in place of the form. ?>
 		<div class="mt-10 bg-sand p-8 lg:mt-14 lg:p-14" data-checkout-empty<?php echo $filled ? ' hidden' : ''; ?>>
+			<?php // A payment that failed for an order paid through its link comes back here with nothing in the cart: the reason shows here. ?>
+			<?php if ($status_text !== ''): ?>
+				<p class="mb-6 font-label-lg text-label-lg <?php echo $status_error ? 'text-error' : 'text-on-surface-variant'; ?>" role="status"><?php echo esc_html($status_text); ?></p>
+			<?php endif; ?>
 			<h2 class="font-headline-md text-headline-md text-ink"><?php echo esc_html($t('empty_heading')); ?></h2>
 			<p class="mt-3 max-w-xl font-body-lg text-body-lg text-on-surface-variant"><?php echo esc_html($t('empty_text')); ?></p>
 			<?php if (is_array($band['empty_button'] ?? null) && !empty($band['empty_button']['title'])): ?>
@@ -187,6 +348,7 @@ $optional = '<span class="font-label-md text-label-md text-on-surface-variant">'
 
 		<form class="mt-10 grid grid-cols-1 gap-10 lg:mt-14 lg:grid-cols-12 lg:gap-8" method="post" novalidate data-checkout-form<?php echo $filled ? '' : ' hidden'; ?>
 			data-send="<?php echo esc_url(WC_AJAX::get_endpoint('checkout')); ?>"
+			data-received="<?php echo esc_url(wc_get_endpoint_url('order-received', '', wc_get_checkout_url())); ?>"
 			data-error-send="<?php esc_attr_e('Your order could not be placed. Check your connection and try again.', 'media-hub'); ?>">
 			<?php wp_nonce_field('woocommerce-process_checkout', 'woocommerce-process-checkout-nonce'); ?>
 			<input type="hidden" name="terms-field" value="1">
@@ -257,20 +419,7 @@ $optional = '<span class="font-label-md text-label-md text-on-surface-variant">'
 					<span class="mh-step__no" aria-hidden="true">02</span>
 					<h2 class="mh-step__title" id="<?php echo esc_attr($id); ?>-step-payment"><?php esc_html_e('Payment method', 'media-hub'); ?></h2>
 					<div class="mh-step__body grid gap-2">
-						<?php $first = true; ?>
-						<?php foreach ($gateways as $gateway): ?>
-							<label class="mh-pay">
-								<input class="sr-only" type="radio" name="payment_method" value="<?php echo esc_attr($gateway->id); ?>"<?php checked($first); ?>>
-								<span class="mh-pay__mark" aria-hidden="true"></span>
-								<span>
-									<span class="mh-pay__name"><?php echo esc_html(wp_strip_all_tags($gateway->get_title())); ?></span>
-									<?php if (trim(wp_strip_all_tags((string) $gateway->get_description())) !== ''): ?>
-										<span class="mh-pay__note"><?php echo esc_html(trim(wp_strip_all_tags((string) $gateway->get_description()))); ?></span>
-									<?php endif; ?>
-								</span>
-							</label>
-							<?php $first = false; ?>
-						<?php endforeach; ?>
+						<?php $payment_rows($rows); ?>
 					</div>
 				</div>
 
@@ -287,20 +436,14 @@ $optional = '<span class="font-label-md text-label-md text-on-surface-variant">'
 
 				<div class="mh-step mh-step--close">
 					<div class="mh-step__body">
-						<label class="mh-check">
-							<input class="peer sr-only" type="checkbox" name="terms" value="1" required aria-describedby="<?php echo esc_attr($id); ?>-terms-error">
-							<span class="mh-check__mark" aria-hidden="true"></span>
-							<?php /* translators: 1: link to the terms, 2: link to the privacy policy */ ?>
-							<span class="font-body-md text-body-md text-ink"><?php echo wp_kses(sprintf(__('I agree to the %1$s and the %2$s', 'media-hub'), $doc($terms_page), $doc($privacy_page)), ['a' => ['class' => true, 'href' => true]]); ?></span>
-							<span class="mh-check__error <?php echo esc_attr($error); ?>" id="<?php echo esc_attr($id); ?>-terms-error"><?php esc_html_e('Agree to the terms to place the order.', 'media-hub'); ?></span>
-						</label>
+						<?php $terms_box($id . '-terms-error'); ?>
 						<div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
 							<button class="mh-spark inline-flex items-center gap-3 bg-primary-container px-8 py-4 font-label-lg text-label-lg text-on-primary transition-colors duration-200 hover:bg-primary aria-busy:cursor-progress aria-busy:opacity-70" type="submit">
 								<span><?php esc_html_e('Place the order', 'media-hub'); ?></span>
 								<span class="tabular-nums opacity-90"><span data-checkout-pay-total><?php echo esc_html(mh_amount($cart['total'])); ?></span> <?php echo esc_html($currency); ?></span>
 								<?php echo $bird; // phpcs:ignore WordPress.Security.EscapeOutput ?>
 							</button>
-							<p class="font-label-md text-label-md text-on-surface-variant data-[state=error]:text-error" data-form-status role="status"><?php echo esc_html($t('note')); ?></p>
+							<?php $status($t('note')); ?>
 						</div>
 					</div>
 				</div>

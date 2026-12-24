@@ -1,16 +1,20 @@
 <?php
 /**
- * Band: hero_offer — the hero of a service page: where am I, the outcome headline, one line, the "from" price
- * beside the two actions, and the service's main video.
+ * Band: hero_offer — the hero of a service page: where am I, the outcome headline, one line, one named item at its
+ * own price with the button that adds it to the order, a link to the rest, and the service's main video.
  *
  * Two shapes, by data-shape (a setting of the service): "tall" (a tall reel beside the text) and "wide" (a wide
  * video shown whole beside the price, the band fitted to the first screen; src/css/bands/hero-offer.css). Under
  * 1024px either one follows the text, so the price and the buttons come first. Each reel opens in the large viewer.
  *
- * The "from" price is the service's lowest buyable price (inc/services.php), never typed. The main button goes to
- * the packages, else to the single services, else to the order form; the second link always goes to the order form.
+ * The hero sells: the item is worked out, never typed (mh_service_lead(): the most requested package, the middle
+ * one when none is marked, the main single service when there are no packages), so the price shown is the price of
+ * what the button adds. The block is a .pkg-card like every buyable block, so the cart script needs nothing of its
+ * own for it. The second link goes to the packages, or to the single services when there are several and no
+ * packages. A service sold by quote keeps one button to the order form. The hero carries no consultation link: that
+ * is offered in the page's closing band.
  *
- * $args: see inc/bands.php. Fields: service (mh_service()), words (Site facts → Services → wording).
+ * $args: see inc/bands.php. Fields: service (mh_service()).
  */
 
 if (!defined('ABSPATH')) {
@@ -18,9 +22,10 @@ if (!defined('ABSPATH')) {
 }
 
 $service = $args['band']['service'];
-$words = (array) ($args['band']['words'] ?? []);
 $title_id = $args['id'] . '-title';
-[$buy_url, $buy_label] = mh_service_buy($service);
+$lead = mh_service_lead($service);
+$more = mh_service_more($service);
+$spark = 'mh-spark bg-primary-container px-8 py-4 font-label-lg text-label-lg text-on-primary transition-colors duration-200 hover:bg-primary';
 $groups = mh_service_groups();
 $group = $groups[$service['group']] ?? null;
 $services_url = mh_services_url();
@@ -42,21 +47,30 @@ $zoom = mh_zoom_button();
 			<h1 id="<?php echo esc_attr($title_id); ?>" class="mh-enter mt-6 font-display-lg text-[2.5rem] font-bold tracking-[-0.02em] text-ink [--i:1] sm:text-[3.5rem] lg:mt-8 lg:text-[length:clamp(2.75rem,4.6vw,4rem)]"><?php echo esc_html(mh_service_text($service['headline'], $service)); ?></h1>
 			<p class="mh-enter mt-5 max-w-xl font-body-lg text-body-lg text-on-surface-variant [--i:2]"><?php echo esc_html(mh_service_text($service['line'], $service)); ?></p>
 
-			<div class="mh-enter mt-9 flex flex-wrap items-end gap-x-10 gap-y-6 [--i:3] lg:mt-12">
-				<?php if ($service['from'] !== null): ?>
-					<p class="flex items-baseline gap-2 text-ink tabular-nums">
-						<span class="font-label-lg text-label-lg text-on-surface-variant"><?php esc_html_e('Starts from', 'media-hub'); ?></span>
-						<span class="font-display-lg text-[3rem] leading-none font-bold tracking-[-0.02em] lg:text-[4rem]"><?php echo esc_html(mh_amount($service['from'])); ?></span>
-						<span class="font-title-md text-title-md"><?php echo esc_html(mh_site('currency')); ?></span>
+			<?php if ($lead): ?>
+				<div class="pkg-card mh-offer__buy mh-enter mt-9 flex flex-wrap items-end gap-x-10 gap-y-6 [--i:3] lg:mt-12" data-pkg-id="<?php echo esc_attr($lead['id']); ?>" data-unit-price="<?php echo esc_attr($lead['price']); ?>"<?php echo mh_shop_product_attr($lead['id']); // phpcs:ignore WordPress.Security.EscapeOutput ?>>
+					<p class="text-ink tabular-nums">
+						<span class="pkg-name block font-title-md text-title-md text-ink"><?php echo esc_html($lead['name']); ?></span>
+						<span class="mt-1 flex items-baseline gap-2">
+							<span class="font-display-lg text-[3rem] leading-none font-bold tracking-[-0.02em] lg:text-[4rem]"><?php echo esc_html(mh_amount($lead['price'])); ?></span>
+							<span class="font-title-md text-title-md"><?php echo esc_html(mh_site('currency')); ?></span>
+						</span>
 					</p>
-				<?php endif; ?>
-				<div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-					<a class="mh-spark bg-primary-container px-8 py-4 font-label-lg text-label-lg text-on-primary transition-colors duration-200 hover:bg-primary" href="<?php echo esc_url($buy_url); ?>"><?php echo esc_html($buy_label); ?></a>
-					<?php if (!empty($words['consult_label'])): ?>
-						<a class="font-label-lg text-label-lg text-ink underline decoration-brass decoration-2 underline-offset-8 transition-colors duration-200 hover:text-primary-container" href="<?php echo esc_url(mh_band_url('request')); ?>"><?php echo esc_html(mh_text($words['consult_label'])); ?></a>
-					<?php endif; ?>
+					<div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+						<button class="add-to-cart mh-offer__add <?php echo esc_attr($spark); ?>" type="button" data-added-label="<?php esc_attr_e('Added to your order ✓', 'media-hub'); ?>"><?php esc_html_e('Add to your order', 'media-hub'); ?></button>
+						<?php if ($more): ?>
+							<a class="font-label-lg text-label-lg text-ink underline decoration-brass decoration-2 underline-offset-8 transition-colors duration-200 hover:text-primary-container" href="<?php echo esc_url($more[0]); ?>"><?php echo esc_html($more[1]); ?></a>
+						<?php endif; ?>
+					</div>
 				</div>
-			</div>
+			<?php else: ?>
+				<?php [$buy_url, $buy_label] = mh_service_buy($service); ?>
+				<div class="mh-offer__buy mh-enter mt-9 flex flex-wrap items-end gap-x-10 gap-y-6 [--i:3] lg:mt-12">
+					<div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+						<a class="<?php echo esc_attr($spark); ?>" href="<?php echo esc_url($buy_url); ?>"><?php echo esc_html($buy_label); ?></a>
+					</div>
+				</div>
+			<?php endif; ?>
 		</div>
 
 		<?php // The reel shows on every screen. Under 1024px it comes after the text, so the price and the buttons are still first. ?>

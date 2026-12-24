@@ -8,7 +8,8 @@
  *
  * The five scenes are drawn here and belong to their chapters: a cart, a brief form, a draft under review, the
  * platforms going live, a report. Their sentences are fields; package names and prices come from the packages,
- * platform names from Site facts, and the cart's own words from the theme.
+ * platform names from Site facts (the publish chapter picks which, and in what order), and the cart's own words
+ * from the theme.
  *
  * $args: see inc/bands.php. Fields: headline_1, headline_2 and one group per chapter (cart, brief, review, publish,
  * report), each with title, accent, text and its scene's fields.
@@ -32,7 +33,8 @@ $rule = mh_bundle_rule();
 $bundled = $rule && count($cart_packages) >= $rule['min'];
 // Scene 2: the choices of the third answer. Scene 4: the platforms. Scene 5: the link rows.
 $picks = array_values(array_filter((array) ($band['brief']['picks'] ?? []), static fn($pick) => is_array($pick) && !empty($pick['text'])));
-$platforms = array_column(mh_platforms(), 'name');
+// Scene 4: the platforms the band picked, in its own order; when it picked none, the ones of the network.
+$platforms = array_column(mh_departments($band['publish']['platforms'] ?? []) ?: mh_platforms(), 'name');
 $links = array_values(array_filter(array_column((array) ($band['report']['links'] ?? []), 'text')));
 
 $swap = static function (string $off, string $on): string {

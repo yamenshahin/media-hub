@@ -198,21 +198,6 @@
             }
         },
         {
-            "key": "field_mh_site_languages_count",
-            "label": "Number of languages",
-            "name": "languages_count",
-            "aria-label": "",
-            "type": "text",
-            "instructions": "{languages_count}",
-            "required": 0,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "",
-                "class": "",
-                "id": ""
-            }
-        },
-        {
             "key": "field_mh_site_followers_number",
             "label": "Followers, as a number",
             "name": "followers_number",
@@ -342,7 +327,7 @@
             "name": "platforms",
             "aria-label": "",
             "type": "repeater",
-            "instructions": "Every platform and department, entered once. The network band and the publish scene list the ones marked for them, in this order; the ledger band lists the ones picked on it.",
+            "instructions": "Every platform and department, entered once. The network band lists the ones marked for it, in this order; the publish scene and the ledger band list the ones picked on them.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -406,7 +391,7 @@
                     "name": "in_network",
                     "aria-label": "",
                     "type": "true_false",
-                    "instructions": "Listed in the network band and the publish scene.",
+                    "instructions": "Listed in the network band, and in the publish scene when that band picks none.",
                     "required": 0,
                     "conditional_logic": 0,
                     "wrapper": {
@@ -940,21 +925,6 @@
             },
             "layout": "block",
             "sub_fields": [
-                {
-                    "key": "field_mh_site_service_page_consult_label",
-                    "label": "Hero: second link",
-                    "name": "consult_label",
-                    "aria-label": "",
-                    "type": "text",
-                    "instructions": "Leads to the order form at the foot of the page.",
-                    "required": 0,
-                    "conditional_logic": 0,
-                    "wrapper": {
-                        "width": "",
-                        "class": "",
-                        "id": ""
-                    }
-                },
                 {
                     "key": "field_mh_site_service_page_samples_heading",
                     "label": "Samples: heading",
@@ -1732,5 +1702,5 @@
     "active": true,
     "description": "Facts, brand parts and the request form, shared by every page.",
     "show_in_rest": 0,
-    "modified": 1798098923
+    "modified": 1798108583
 }

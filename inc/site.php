@@ -28,7 +28,7 @@ function mh_facts(): array
 	static $facts = null;
 	if ($facts === null) {
 		$facts = [];
-		foreach (['followers', 'followers_number', 'monthly_views', 'platforms_count', 'licence_number', 'founded_year', 'years', 'turnaround', 'languages_count', 'bundle_min', 'bundle_rate', 'currency', 'phone', 'email'] as $name) {
+		foreach (['followers', 'followers_number', 'monthly_views', 'platforms_count', 'licence_number', 'founded_year', 'years', 'turnaround', 'bundle_min', 'bundle_rate', 'currency', 'phone', 'email'] as $name) {
 			$facts['{' . $name . '}'] = (string) mh_site($name);
 		}
 		$facts['{site_name}'] = get_bloginfo('name');

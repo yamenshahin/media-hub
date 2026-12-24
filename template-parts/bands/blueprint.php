@@ -1,9 +1,9 @@
 <?php
 /**
- * Band: blueprint — the route of an order as a diagram: input (start side) → licensed hub (centre) → a 2×2 of
- * destinations (end side), and one button under it.
+ * Band: blueprint — the route of an order as a diagram: input (start side) → licensed hub (centre) → the
+ * destinations in two columns (end side; an odd last one takes the full row), and one button under it.
  *
- * Desktop: the script draws the five .mh-wire curves between the facing edges of the real boxes and redraws them
+ * Desktop: the script draws the .mh-wire curves (one in, one per destination) between the facing edges of the real boxes and redraws them
  * on resize; they march start → centre → end and sleep while the band is off screen. Hover / focus on a node
  * lights its route (data-on), turns its title emerald and steps the hub ring 45°. Below 1024px two vertical
  * connectors carry the flow instead. Every node is a link: to a package, to the request form, or to another band.
@@ -11,7 +11,7 @@
  * Two looks, which differ only in the size of the hub: "large" and "small".
  *
  * $args: see inc/bands.php. Fields: look, heading, input (title, text, request_note), hub_label, hub_note,
- * nodes[4] (title, action, package, request_note, band), button (link).
+ * nodes[3–4] (title, action, package, request_note, band), button (link).
  */
 
 if (!defined('ABSPATH')) {
@@ -69,7 +69,8 @@ $connector = '<div class="mh-vlink lg:hidden" aria-hidden="true"><span class="mh
 			<?php // Destinations. ?>
 			<ol class="relative z-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:col-span-5">
 				<?php foreach ($nodes as $n => $node): ?>
-					<li>
+					<?php // An odd last destination takes the full row from the two-column width up. ?>
+					<li<?php echo ($n === count($nodes) - 1 && count($nodes) % 2 === 1) ? ' class="sm:col-span-2"' : ''; ?>>
 						<a class="group/node block h-full bg-(--mh-tone-inset) p-5" <?php echo mh_action_attrs($node); // phpcs:ignore WordPress.Security.EscapeOutput ?> data-bp-node="<?php echo (int) $n + 1; ?>">
 							<span class="flex items-center justify-between font-label-md text-label-md text-primary-container"><span class="tabular-nums"><?php echo esc_html(sprintf('%02d', $n + 1)); ?></span><span aria-hidden="true"><?php echo esc_html(mh_arrow_out()); ?></span></span>
 							<h3 class="mt-1 font-title-md text-title-md <?php echo esc_attr($lit); ?> tabular-nums"><?php echo esc_html(mh_text($node['title'])); ?></h3>

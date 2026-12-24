@@ -15,7 +15,10 @@
  *   bundle discount of Site facts is applied to the plugin's totals as a negative fee, by the same sum the script
  *   shows.
  * - Checkout. The checkout band posts its own form to the plugin's checkout, which validates, creates the order and
- *   hands it to the payment method; the order-received view reads the order back.
+ *   hands it to the payment method; the order-received view reads the order back. A payment method may send the
+ *   buyer away to pay: the band follows where the method points, shows a payment that failed when the buyer comes
+ *   back (the plugin's queued notices, and the error such a method puts in the checkout's address), and has a
+ *   pay-for-order view for an order that already exists (the plugin's order-pay address).
  *
  * Without the plugin none of this runs: the cart lives in the browser and "checkout" writes the order into the
  * page's request form.
@@ -314,6 +317,26 @@ add_filter('woocommerce_checkout_fields', function ($fields) {
 	return $fields;
 }, 20);
 
+// The form asks for one full name. An order keeps it as a first and a last name (everything after the first word),
+// and takes the shop's own country, so a payment method that passes the buyer's details on has real values. The pages
+// keep showing the name as one.
+add_filter('woocommerce_checkout_posted_data', function ($data) {
+	if (!is_array($data)) {
+		return $data;
+	}
+	$name = trim(preg_replace('/\s+/u', ' ', (string) ($data['billing_first_name'] ?? '')));
+	if ($name !== '' && empty($data['billing_last_name'])) {
+		$parts = explode(' ', $name, 2);
+		$data['billing_first_name'] = $parts[0];
+		$data['billing_last_name'] = $parts[1] ?? '';
+	}
+	if (empty($data['billing_country'])) {
+		$data['billing_country'] = WC()->countries->get_base_country();
+	}
+
+	return $data;
+});
+
 // The mobile number must have the same shape the request form accepts.
 add_action('woocommerce_after_checkout_validation', function ($data, $errors) {
 	$pattern = (string) apply_filters('media_hub_mobile_pattern', '(?:\+?966|0)?5\d{8}');
@@ -330,6 +353,22 @@ function mh_shop_is_received(): bool
 	return mh_shop_ready() && is_checkout() && is_wc_endpoint_url('order-received');
 }
 
+/** Whether the page being shown is the pay-for-order view of the checkout (the plugin's order-pay address). */
+function mh_shop_is_pay(): bool
+{
+	return mh_shop_ready() && is_checkout() && is_wc_endpoint_url('order-pay');
+}
+
+/** The order an address of the checkout names (endpoint order-received or order-pay), when the address carries the order's own key. */
+function mh_shop_order_from_address(string $endpoint)
+{
+	$order = wc_get_order(absint(get_query_var($endpoint)));
+	// phpcs:ignore WordPress.Security.NonceVerification -- the order's own key is the proof.
+	$key = isset($_GET['key']) ? wc_clean(wp_unslash($_GET['key'])) : '';
+
+	return $order && is_string($key) && $key !== '' && hash_equals($order->get_order_key(), $key) ? $order : null;
+}
+
 /**
  * The order the order-received view shows, or null: the order named in the address, when the key in the address is
  * the order's own. As plain data: ref, lines (name, unit, qty, total), subtotal, discount, total, name, company,
@@ -337,16 +376,36 @@ function mh_shop_is_received(): bool
  */
 function mh_shop_received_order(): ?array
 {
-	if (!mh_shop_is_received()) {
+	$order = mh_shop_is_received() ? mh_shop_order_from_address('order-received') : null;
+
+	return $order ? mh_shop_order_data($order) : null;
+}
+
+/**
+ * The pay-for-order view's order: ['order' => plain data as above, 'id', 'key', 'can_pay' => whether it can be paid
+ * here and now, 'message' => why not (the plugin's own words)], or null when the address names no order of its own.
+ */
+function mh_shop_pay_order(): ?array
+{
+	$order = mh_shop_is_pay() ? mh_shop_order_from_address('order-pay') : null;
+	if (!$order) {
 		return null;
 	}
-	$order = wc_get_order(absint(get_query_var('order-received')));
-	// phpcs:ignore WordPress.Security.NonceVerification -- the order's own key is the proof.
-	$key = isset($_GET['key']) ? wc_clean(wp_unslash($_GET['key'])) : '';
-	if (!$order || !is_string($key) || $key === '' || !hash_equals($order->get_order_key(), $key)) {
-		return null;
+	$message = '';
+	if (!current_user_can('pay_for_order', $order->get_id())) {
+		// An order that belongs to an account is paid by its owner.
+		$message = __('Please log in to your account below to continue to the payment form.', 'woocommerce');
+	} elseif (!$order->needs_payment()) {
+		/* translators: %s: order status */
+		$message = sprintf(__('This order&rsquo;s status is &ldquo;%s&rdquo;&mdash;it cannot be paid for. Please contact us if you need assistance.', 'woocommerce'), wc_get_order_status_name($order->get_status()));
 	}
 
+	return ['order' => mh_shop_order_data($order), 'id' => $order->get_id(), 'key' => $order->get_order_key(), 'can_pay' => $message === '', 'message' => wp_strip_all_tags(html_entity_decode($message, ENT_QUOTES, 'UTF-8'))];
+}
+
+/** An order as plain data for the band's views. */
+function mh_shop_order_data($order): array
+{
 	$lines = [];
 	foreach ($order->get_items() as $item) {
 		$qty = max(1, (int) $item->get_quantity());
@@ -361,6 +420,7 @@ function mh_shop_received_order(): ?array
 
 	return [
 		'ref' => '#' . $order->get_order_number(),
+		'status' => (string) $order->get_status(),
 		'lines' => $lines,
 		'subtotal' => (float) $order->get_subtotal(),
 		'discount' => $discount,
@@ -372,6 +432,75 @@ function mh_shop_received_order(): ?array
 		'payment' => (string) $order->get_payment_method_title(),
 		'notes' => (string) $order->get_customer_note(),
 	];
+}
+
+/**
+ * What the checkout has to tell the buyer when the page opens: [['text' => , 'error' => bool], …].
+ *
+ * Two sources. The plugin's queued notices (a payment method that could not start, a refused pay-for-order); they
+ * are taken off the queue here. And a payment that failed somewhere else: a method that sends the buyer away to pay
+ * brings them back to the checkout with the reason in the address. The address is read as plain words only: no
+ * markup, no links, and no more than a few lines.
+ */
+function mh_shop_checkout_messages(): array
+{
+	$messages = [];
+	if (!mh_shop_ready()) {
+		return $messages;
+	}
+	if (function_exists('wc_get_notices') && WC()->session) {
+		foreach ((array) wc_get_notices() as $type => $notices) {
+			foreach ((array) $notices as $notice) {
+				$text = trim(wp_strip_all_tags(html_entity_decode((string) (is_array($notice) ? ($notice['notice'] ?? '') : $notice), ENT_QUOTES, 'UTF-8')));
+				if ($text !== '') {
+					$messages[] = ['text' => $text, 'error' => $type === 'error'];
+				}
+			}
+		}
+		wc_clear_notices();
+	}
+
+	// The names such methods use for the reason in the address.
+	$names = (array) apply_filters('media_hub_payment_error_params', ['gatewayerror', 'payment_error']);
+	foreach ($names as $name) {
+		// phpcs:ignore WordPress.Security.NonceVerification -- shown as plain words, changes nothing.
+		$raw = isset($_GET[$name]) && is_string($_GET[$name]) ? sanitize_text_field(wp_unslash($_GET[$name])) : '';
+		$text = trim(preg_replace('#(?:https?:)?//\S+|www\.\S+#iu', '', $raw));
+		if ($text !== '') {
+			$messages[] = ['text' => function_exists('mb_substr') ? mb_substr($text, 0, 300) : substr($text, 0, 300), 'error' => true];
+			break;
+		}
+	}
+
+	return $messages;
+}
+
+/**
+ * The payment methods the shop offers, as the band's rows: id, name, note, logo (the method's own picture as an
+ * address, '' when it has none), wallet (true for a method that only works on a device with Apple Pay: its row
+ * stays hidden until the script finds the device has it). $order_id: the order being paid for, when there is one.
+ */
+function mh_shop_payment_rows(int $order_id = 0): array
+{
+	$rows = [];
+	if (!mh_shop_ready() || !WC()->payment_gateways()) {
+		return $rows;
+	}
+	foreach (WC()->payment_gateways()->get_available_payment_gateways() as $gateway) {
+		$logo = '';
+		if (preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', (string) $gateway->get_icon(), $match)) {
+			$logo = html_entity_decode($match[1], ENT_QUOTES, 'UTF-8');
+		}
+		$rows[] = [
+			'id' => (string) $gateway->id,
+			'name' => wp_strip_all_tags((string) $gateway->get_title()),
+			'note' => trim(wp_strip_all_tags((string) $gateway->get_description())),
+			'logo' => $logo,
+			'wallet' => (bool) preg_match('/apple[-_ ]?pay/i', (string) $gateway->id),
+		];
+	}
+
+	return $rows;
 }
 
 // ---------------------------------------------------------------------------

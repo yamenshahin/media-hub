@@ -3,13 +3,13 @@
  * Band: dispatch — "what happens after you order": an interactive dispatch engine set directly on the band.
  *
  * The flow runs input (start side) → licensed hub → outputs (end side). Three inputs (a news item, an event, a
- * video) and four outputs (owned platforms, the press, languages, video); which outputs an input lights is part
- * of the drawing and set below. Each input button names its hub line (data-stage) and its outputs
+ * video) and three outputs (owned platforms, the press, video); which outputs an input lights is part of the
+ * drawing and set below. Each input button names its hub line (data-stage) and its outputs
  * (data-outputs). On desktop the script draws the wires in the <svg> between the real card positions and flies
  * the packets along them; below 1024px the two .mh-vlink connectors carry the flow instead.
  *
  * $args: see inc/bands.php. Fields: heading, intro, inputs[3] (label, stage), hub_title, hub_note,
- * outputs[4] (label, figure).
+ * outputs[3] (label, figure).
  */
 
 if (!defined('ABSPATH')) {
@@ -22,8 +22,8 @@ $inputs = array_values(array_filter((array) ($band['inputs'] ?? []), 'is_array')
 $outputs = array_values(array_filter((array) ($band['outputs'] ?? []), 'is_array'));
 
 // The drawing: the inputs in order, each with the outputs it reaches; the outputs in order.
-$input_keys = ['news' => 'platforms press languages', 'event' => 'platforms press video', 'video' => 'platforms languages video'];
-$output_keys = ['platforms', 'press', 'languages', 'video'];
+$input_keys = ['news' => 'platforms press', 'event' => 'platforms press video', 'video' => 'platforms video'];
+$output_keys = ['platforms', 'press', 'video'];
 $first_outputs = explode(' ', reset($input_keys));
 $connector = '<div class="mh-vlink lg:hidden" aria-hidden="true"><span class="mh-vlink__dash"></span><span class="mh-packet"></span></div>';
 ?>

@@ -2676,10 +2676,63 @@
    * The order beside the form mirrors the cart and follows it; "edit" opens
    * the header's cart sheet. Submitting checks the form here, then posts it
    * to the shop's checkout (data-send), which checks it again, creates the
-   * order and answers with where to go: the order-received view. What the
+   * order and answers with where to go: the order-received view, or the
+   * page of a payment method that takes the payment somewhere else. What the
    * shop refuses is written into the [data-form-status] line and its fields
    * are marked. An empty cart shows [data-checkout-empty] in the form's place.
+   *
+   * Both of the band's forms (this one and the pay-for-order form,
+   * form[data-pay-form], which is sent the plain way) share two things:
+   * - Payment rows ([data-method]). A row marked data-wallet="apple-pay" is
+   *   printed hidden and shown only on a device that has Apple Pay; the choice
+   *   always rests on a row that is on show.
+   * - A status line that already holds an error when the page opens (a payment
+   *   that failed elsewhere) is brought into view at once.
    * ------------------------------------------------------------------ */
+  function initPaymentRows(band) {
+    const rows = Array.from(band.querySelectorAll('.mh-pay[data-method]'));
+    if (rows.length) {
+      let wallet = false;
+      try {
+        wallet = Boolean(window.ApplePaySession && window.ApplePaySession.canMakePayments());
+      } catch (error) {
+        wallet = false;
+      }
+      rows.forEach((row) => {
+        if (row.dataset.wallet === 'apple-pay') row.hidden = !wallet;
+      });
+      const shown = rows.filter((row) => !row.hidden);
+      const chosen = shown.find((row) => row.querySelector('input').checked);
+      rows.forEach((row) => {
+        if (row.hidden) row.querySelector('input').checked = false;
+      });
+      if (!chosen && shown.length) shown[0].querySelector('input').checked = true;
+    }
+
+    const statusEl = band.querySelector('[data-form-status][data-state="error"]');
+    if (statusEl) {
+      // Straight there, without a glide: the buyer has just come back and must not miss it.
+      setTimeout(() => statusEl.scrollIntoView({ behavior: 'instant', block: 'center' }), 400);
+    }
+
+    // The pay-for-order form: the terms box is checked here first, then the shop takes the form as it is.
+    const payForm = band.querySelector('form[data-pay-form]');
+    if (payForm) {
+      const terms = payForm.elements.namedItem('terms');
+      if (terms) terms.addEventListener('change', () => terms.removeAttribute('aria-invalid'));
+      payForm.addEventListener('submit', (event) => {
+        if (terms && !terms.checked) {
+          event.preventDefault();
+          terms.setAttribute('aria-invalid', 'true');
+          terms.focus();
+          return;
+        }
+        const button = payForm.querySelector('[type="submit"]');
+        if (button) button.setAttribute('aria-busy', 'true');
+      });
+    }
+  }
+
   function initCheckout(band, cart) {
     const form = band.querySelector('form[data-checkout-form]');
     if (!form || !cart) return;
@@ -2696,7 +2749,7 @@
     const button = form.querySelector('[type="submit"]');
     if (!list || !template || !totalEl) return;
 
-    const idleStatus = statusEl ? statusEl.textContent : '';
+    const idleStatus = statusEl ? (statusEl.dataset.idle !== undefined ? statusEl.dataset.idle : statusEl.textContent) : '';
     const setTotal = createOdometer(totalEl);
     let placed = false;
     let busy = false;
@@ -2813,9 +2866,10 @@
         .then((response) => response.json())
         .then((result) => {
           if (result && result.result === 'success' && result.redirect) {
-            // The shop has the order and has emptied its cart: the browser's copy follows.
             placed = true;
-            cart.clear();
+            // Straight to the order-received view: the shop has emptied its cart, and the browser's
+            // copy follows. Anywhere else is a payment still to be made: the cart stays as it is.
+            if (form.dataset.received && result.redirect.indexOf(form.dataset.received) === 0) cart.clear();
             window.location.href = result.redirect;
             return;
           }
@@ -2845,7 +2899,10 @@
     initRails();
     initMediaViewer();
     bandsOf('shelves').forEach(initGroupBar);
-    bandsOf('checkout').forEach((band) => initCheckout(band, cart));
+    bandsOf('checkout').forEach((band) => {
+      initPaymentRows(band);
+      initCheckout(band, cart);
+    });
     initPackageSpotlight();
     initSolutionPanels();
     initCountUps();

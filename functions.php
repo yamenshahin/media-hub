@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-define('MEDIA_HUB_THEME_VERSION', '1.3.0');
+define('MEDIA_HUB_THEME_VERSION', '1.4.0');
 
 // ---------------------------------------------------------------------------
 // Includes

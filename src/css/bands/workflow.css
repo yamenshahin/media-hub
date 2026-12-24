@@ -109,7 +109,7 @@
   .mh-mock__win {
     display: flex;
     flex-direction: column;
-    counter-reset: mh-cart mh-pub;
+    counter-reset: mh-cart mh-pub mh-pub-all;
     background: var(--color-surface-container-lowest);
     box-shadow: 0 28px 48px -30px rgb(12 31 23 / 0.4);
   }
@@ -278,12 +278,17 @@
     background: var(--color-brass);
   }
 
+  /* Two counts: the rows that are live, and every row. The counter reads "live / all", so it follows the list. */
+  .mh-mock__pub {
+    counter-increment: mh-pub-all;
+  }
+
   .mh-mock__pub:not([data-on="false"]) {
-    counter-increment: mh-pub;
+    counter-increment: mh-pub mh-pub-all;
   }
 
   .mh-mock__count::before {
-    content: counter(mh-pub) " / 7";
+    content: counter(mh-pub) " / " counter(mh-pub-all);
   }
 
   .mh-mock__bars {

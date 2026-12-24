@@ -97,3 +97,31 @@
     aspect-ratio: 16 / 9;
   }
 }
+
+/* The button that adds the hero's item to the order. While its label says "added" it holds the hover colour. Its
+   width is set for the longer of its two labels, so the link beside it does not move when the label changes. */
+.mh-offer__add {
+  min-width: 11rem;
+  text-align: center;
+}
+.mh-offer__add[data-state="added"] {
+  background: var(--color-primary);
+}
+
+/* The item's name is a line above the price. That line pushed the hero's button a few pixels under the first screen
+   on a 1280x720 laptop and on a 375x812 phone, so the tall hero gives the line back where the screen is short: 1rem
+   less above the band and 1rem less above the price on short wide screens, 0.5rem less above the price on phones.
+   Taller screens keep their air. The wide hero is fitted to the screen by its own rules and is left alone. */
+@media (min-width: 1024px) and (max-height: 800px) {
+  [data-band="hero_offer"][data-shape="tall"] {
+    padding-top: 4rem;
+  }
+  [data-band="hero_offer"][data-shape="tall"] .mh-offer__buy {
+    margin-top: 2rem;
+  }
+}
+@media (max-width: 639px) {
+  .mh-offer__buy {
+    margin-top: 1.75rem;
+  }
+}
