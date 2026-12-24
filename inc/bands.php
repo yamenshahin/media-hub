@@ -46,6 +46,26 @@ function mh_band_layouts(): array
 		'experts' => ['tones' => ['canvas', 'sand']],
 		'consultation' => ['tones' => ['emerald', 'sand', 'canvas'], 'request' => true],
 		'closer_split' => ['tones' => ['canvas', 'sand'], 'request' => true],
+
+		// Inner pages.
+		'hero_inline' => ['tones' => ['canvas', 'sand']],
+		'hero_poster' => ['tones' => ['canvas', 'sand']],
+		'hero_drawing' => ['tones' => ['canvas', 'sand']],
+		'lines' => ['tones' => ['sand', 'canvas']],
+		'duo' => ['tones' => []], // two panels, each its own colour
+		'marquee' => ['tones' => ['canvas', 'sand']],
+		'roots' => ['tones' => ['sand', 'canvas']],
+		'honors' => ['tones' => ['canvas', 'sand']],
+		'logos' => ['tones' => ['sand', 'canvas']],
+		'deck' => ['tones' => []], // every card wears its own tone
+		'feature_ambient' => ['tones' => []], // a video backdrop on deep forest
+		'reach' => ['tones' => ['canvas', 'sand']],
+		'person' => ['tones' => ['mustard', 'sand', 'canvas']],
+		'doors' => ['tones' => []], // every prompt wears its own tone
+		'form' => ['tones' => ['canvas', 'sand']],
+		'map' => ['tones' => ['sand', 'canvas']],
+		'document' => ['tones' => ['canvas', 'sand']],
+		'closer_statement' => ['tones' => ['emerald', 'forest']],
 	];
 }
 

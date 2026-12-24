@@ -1,0 +1,29 @@
+/* Band: lines — a paragraph set as large reading lines. */
+@layer components {
+  /* The script marks the line on the reading line (data-active on every
+   * [data-reading-item]); the rule below only steps the other lines back, so
+   * with no JS every line shows in full.
+   */
+  .mh-lines__line {
+    padding-block: 0.75rem;
+    font-family: var(--font-headline-md);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--color-ink);
+    text-wrap: pretty;
+    transition: opacity 0.45s ease;
+  }
+
+  .mh-lines__line[data-active="false"] {
+    opacity: 0.28;
+  }
+
+  @media (min-width: 64rem) {
+    .mh-lines__line {
+      padding-block: 1.125rem;
+      font-size: 2.125rem;
+      line-height: 1.55;
+    }
+  }
+}

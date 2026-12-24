@@ -7,17 +7,17 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-define('MEDIA_HUB_THEME_VERSION', '1.1.0');
+define('MEDIA_HUB_THEME_VERSION', '1.2.0');
 
 // ---------------------------------------------------------------------------
 // Includes
 // ---------------------------------------------------------------------------
 $theme_inc = get_template_directory() . '/inc';
 require_once $theme_inc . '/assets.php';   // the one stylesheet, the one script, fonts, unloaded WordPress styles
-require_once $theme_inc . '/site.php';     // site facts (options page), {placeholders} in band text, prices, menus
+require_once $theme_inc . '/site.php';     // site facts (options page), {placeholders} in band text, strokes and breadcrumbs, prices, menus
 require_once $theme_inc . '/media.php';    // reel slots (poster now, clip when near the screen), pictures
 require_once $theme_inc . '/packages.php'; // packages: the shared source bands and the cart read
-require_once $theme_inc . '/sources.php';  // case studies, experts, platforms; links that reach into another band; icons
+require_once $theme_inc . '/sources.php';  // case studies, experts, platforms and departments, recognitions; links that reach into another band; icons
 require_once $theme_inc . '/bands.php';    // page bands: the layouts, their tones, the loop that renders a page
 
 // ---------------------------------------------------------------------------

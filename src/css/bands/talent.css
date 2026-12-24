@@ -1,50 +1,5 @@
 /* Band: talent — underlined headline, showreel card, two looping scenes. */
 @layer components {
-  /* ---------- Hand-drawn stroke under one word ----------
-   * Two strokes drawn from the start side the first time the headline is seen
-   * (data-seen on the [data-mh-inview="once"] host; set by the script). The svg
-   * stretches with the word, so its height is in em and the stroke scales with
-   * the type.
-   */
-  .mh-swoosh {
-    position: relative;
-    display: inline-block;
-    color: var(--color-primary-container);
-  }
-
-  .mh-swoosh > svg {
-    position: absolute;
-    inset-inline: -6%;
-    top: 100%;
-    width: 112%;
-    height: 0.3em;
-    /* Clear of the word's deepest tail (ر reaches 0.31em under the baseline). */
-    margin-top: -0.04em;
-    overflow: visible;
-    pointer-events: none;
-  }
-
-  .mh-swoosh path {
-    fill: none;
-    stroke: var(--color-brass);
-    stroke-width: 4;
-    stroke-linecap: round;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0;
-    transition: stroke-dashoffset 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.25s;
-  }
-
-  .mh-swoosh path + path {
-    stroke-width: 3;
-    transition-duration: 0.55s;
-    transition-delay: 0.8s;
-  }
-
-  [data-seen="false"] .mh-swoosh path {
-    stroke-dashoffset: 1;
-    transition: none;
-  }
-
   /* ---------- Showreel card ----------
    * data-playing on the card (the script). Rest: reel under a scrim, copy panel
    * beside it, button in the middle of the open part of the reel. Playing: the

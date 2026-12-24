@@ -221,6 +221,68 @@
             }
         },
         {
+            "key": "field_mh_site_tab_6",
+            "label": "Contact",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_mh_site_phone",
+            "label": "Phone",
+            "name": "phone",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "As shown, with the country code. Use in band text as {phone}.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "34",
+                "class": "",
+                "id": ""
+            }
+        },
+        {
+            "key": "field_mh_site_whatsapp",
+            "label": "WhatsApp number",
+            "name": "whatsapp",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Digits only, with the country code. Empty: the phone number.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "33",
+                "class": "",
+                "id": ""
+            }
+        },
+        {
+            "key": "field_mh_site_email",
+            "label": "Email",
+            "name": "email",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "{email}",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "33",
+                "class": "",
+                "id": ""
+            }
+        },
+        {
             "key": "field_mh_site_tab_3",
             "label": "Platforms",
             "name": "",
@@ -243,7 +305,7 @@
             "name": "platforms",
             "aria-label": "",
             "type": "repeater",
-            "instructions": "",
+            "instructions": "Every platform and department, entered once. The network band and the publish scene list the ones marked for them, in this order; the ledger band lists the ones picked on it.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -251,7 +313,7 @@
                 "class": "",
                 "id": ""
             },
-            "layout": "table",
+            "layout": "block",
             "min": 0,
             "max": 0,
             "button_label": "Add platform",
@@ -266,7 +328,7 @@
                     "required": 0,
                     "conditional_logic": 0,
                     "wrapper": {
-                        "width": "",
+                        "width": "40",
                         "class": "",
                         "id": ""
                     }
@@ -277,29 +339,63 @@
                     "name": "audience",
                     "aria-label": "",
                     "type": "text",
-                    "instructions": "",
+                    "instructions": "The line under the name in the network band.",
                     "required": 0,
                     "conditional_logic": 0,
                     "wrapper": {
-                        "width": "",
+                        "width": "60",
                         "class": "",
                         "id": ""
                     }
                 },
                 {
-                    "key": "field_mh_site_platforms_followers",
-                    "label": "Followers",
-                    "name": "followers",
+                    "key": "field_mh_site_platforms_key",
+                    "label": "Key",
+                    "name": "key",
                     "aria-label": "",
                     "type": "text",
-                    "instructions": "",
+                    "instructions": "Short Latin name the ledger band picks it by, e.g. real-estate.",
                     "required": 0,
                     "conditional_logic": 0,
                     "wrapper": {
-                        "width": "",
+                        "width": "25",
                         "class": "",
                         "id": ""
                     }
+                },
+                {
+                    "key": "field_mh_site_platforms_in_network",
+                    "label": "In the network",
+                    "name": "in_network",
+                    "aria-label": "",
+                    "type": "true_false",
+                    "instructions": "Listed in the network band and the publish scene.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "20",
+                        "class": "",
+                        "id": ""
+                    },
+                    "ui": 1,
+                    "default_value": 1
+                },
+                {
+                    "key": "field_mh_site_platforms_featured",
+                    "label": "Highlighted",
+                    "name": "featured",
+                    "aria-label": "",
+                    "type": "true_false",
+                    "instructions": "Gold booking label in the network band.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "20",
+                        "class": "",
+                        "id": ""
+                    },
+                    "ui": 1,
+                    "default_value": 0
                 },
                 {
                     "key": "field_mh_site_platforms_package",
@@ -311,7 +407,7 @@
                     "required": 0,
                     "conditional_logic": 0,
                     "wrapper": {
-                        "width": "",
+                        "width": "40",
                         "class": "",
                         "id": ""
                     },
@@ -333,17 +429,234 @@
                     "required": 0,
                     "conditional_logic": 0,
                     "wrapper": {
-                        "width": "",
+                        "width": "20",
                         "class": "",
                         "id": ""
                     }
                 },
                 {
-                    "key": "field_mh_site_platforms_featured",
-                    "label": "Highlighted",
-                    "name": "featured",
+                    "key": "field_mh_site_platforms_line",
+                    "label": "Line in the ledger",
+                    "name": "line",
                     "aria-label": "",
-                    "type": "true_false",
+                    "type": "text",
+                    "instructions": "One sentence on what it covers.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "60",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_platforms_link",
+                    "label": "Its own page",
+                    "name": "link",
+                    "aria-label": "",
+                    "type": "url",
+                    "instructions": "Opens in a new tab.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "40",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_platforms_mark",
+                    "label": "Mark",
+                    "name": "mark",
+                    "aria-label": "",
+                    "type": "image",
+                    "instructions": "The circle of its logo. Empty: the site ring.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "25",
+                        "class": "",
+                        "id": ""
+                    },
+                    "return_format": "id",
+                    "preview_size": "medium",
+                    "library": "all"
+                },
+                {
+                    "key": "field_mh_site_platforms_bird",
+                    "label": "Bird",
+                    "name": "bird",
+                    "aria-label": "",
+                    "type": "image",
+                    "instructions": "Steps in beside the name under the pointer. Empty: the flat bird.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "25",
+                        "class": "",
+                        "id": ""
+                    },
+                    "return_format": "id",
+                    "preview_size": "medium",
+                    "library": "all"
+                },
+                {
+                    "key": "field_mh_site_platforms_followers",
+                    "label": "Followers",
+                    "name": "followers",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "As shown, e.g. +3.6M. The ledger counts it up and draws its bar from it.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "25",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_platforms_views",
+                    "label": "Views",
+                    "name": "views",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "As shown, e.g. +25M.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "25",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_platforms_accounts",
+                    "label": "Accounts",
+                    "name": "accounts",
+                    "aria-label": "",
+                    "type": "repeater",
+                    "instructions": "Each opens in a new tab.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "layout": "table",
+                    "min": 0,
+                    "max": 0,
+                    "button_label": "Add account",
+                    "sub_fields": [
+                        {
+                            "key": "field_mh_site_platforms_accounts_label",
+                            "label": "Network",
+                            "name": "label",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "30",
+                                "class": "",
+                                "id": ""
+                            }
+                        },
+                        {
+                            "key": "field_mh_site_platforms_accounts_url",
+                            "label": "Address",
+                            "name": "url",
+                            "aria-label": "",
+                            "type": "url",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "70",
+                                "class": "",
+                                "id": ""
+                            }
+                        }
+                    ]
+                }
+            ],
+            "collapsed": "field_mh_site_platforms_name"
+        },
+        {
+            "key": "field_mh_site_tab_7",
+            "label": "Recognitions",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_mh_site_awards",
+            "label": "Recognitions",
+            "name": "awards",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "Entered once; the deck, the honors band and the poster hero all read this list, in this order.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "min": 0,
+            "max": 0,
+            "button_label": "Add recognition",
+            "collapsed": "field_mh_site_awards_name",
+            "sub_fields": [
+                {
+                    "key": "field_mh_site_awards_label",
+                    "label": "Label",
+                    "name": "label",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "The small line above, e.g. the kind of recognition or a name.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "30",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_awards_name",
+                    "label": "Short name",
+                    "name": "name",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "Names its picture link in the poster hero.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "70",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_awards_text",
+                    "label": "Text",
+                    "name": "text",
+                    "aria-label": "",
+                    "type": "textarea",
                     "instructions": "",
                     "required": 0,
                     "conditional_logic": 0,
@@ -352,8 +665,41 @@
                         "class": "",
                         "id": ""
                     },
-                    "ui": 1,
-                    "default_value": 0
+                    "rows": 2,
+                    "new_lines": ""
+                },
+                {
+                    "key": "field_mh_site_awards_photo",
+                    "label": "Photograph",
+                    "name": "photo",
+                    "aria-label": "",
+                    "type": "image",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "40",
+                        "class": "",
+                        "id": ""
+                    },
+                    "return_format": "id",
+                    "preview_size": "medium",
+                    "library": "all"
+                },
+                {
+                    "key": "field_mh_site_awards_photo_alt",
+                    "label": "Photograph: description",
+                    "name": "photo_alt",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "Read to screen readers.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "60",
+                        "class": "",
+                        "id": ""
+                    }
                 }
             ]
         },
@@ -840,5 +1186,5 @@
     "active": true,
     "description": "Facts, brand parts and the request form, shared by every page.",
     "show_in_rest": 0,
-    "modified": 1798002859
+    "modified": 1798014288
 }

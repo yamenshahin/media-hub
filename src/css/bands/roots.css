@@ -1,0 +1,143 @@
+/* Band: roots — one stem, values hanging on it. */
+@layer components {
+  /* The stem's fill reaches the value on the reading line (--mh-read /
+   * --mh-read-count from the script; with no JS the stem is full and every value
+   * shows). From 1024px up the stem runs down the middle and the values
+   * alternate sides.
+   */
+  .mh-roots {
+    /* A node at rest: opaque, so the stem does not show through it. */
+    --mh-roots-rest: #d8d4c8;
+    position: relative;
+    padding-inline-start: 3.75rem;
+  }
+
+  [data-tone="canvas"] .mh-roots {
+    --mh-roots-rest: #e0e1d6;
+  }
+
+  .mh-roots__stem {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(1.375rem - 1px);
+    width: 2px;
+    background: color-mix(in srgb, var(--color-ink) 14%, transparent);
+  }
+
+  .mh-roots__fill {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: calc((var(--mh-read, 3.5) + 0.5) / var(--mh-read-count, 4) * 100%);
+    background: var(--color-primary-container);
+    transition: height 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mh-roots__list {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .mh-roots__row {
+    position: relative;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .mh-roots__node {
+    position: absolute;
+    top: 0.125rem;
+    inset-inline-start: -3.75rem;
+    display: flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-primary-container);
+    color: var(--color-secondary-fixed);
+    transition:
+      background-color 0.4s ease,
+      color 0.4s ease;
+  }
+
+  .mh-roots__node > svg {
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mh-roots__name {
+    display: grid;
+    gap: 0.25rem;
+    color: var(--color-ink);
+    transition: opacity 0.45s ease;
+  }
+
+  .mh-roots__text {
+    max-width: 30rem;
+    color: var(--color-on-surface-variant);
+    transition: opacity 0.45s ease;
+  }
+
+  .mh-roots__row[data-active="false"] .mh-roots__node {
+    background: var(--mh-roots-rest);
+    color: transparent;
+  }
+
+  .mh-roots__row[data-active="false"] .mh-roots__node > svg {
+    transform: scale(0.4) rotate(-20deg);
+  }
+
+  .mh-roots__row[data-active="false"] :is(.mh-roots__name, .mh-roots__text) {
+    opacity: 0.32;
+  }
+
+  @media (min-width: 64rem) {
+    .mh-roots {
+      padding-inline-start: 0;
+    }
+
+    .mh-roots__stem {
+      inset-inline-start: calc(50% - 1px);
+    }
+
+    .mh-roots__list {
+      gap: 0;
+    }
+
+    .mh-roots__row {
+      grid-template-columns: 1fr 2.75rem 1fr;
+      align-items: center;
+      column-gap: 4rem;
+      min-height: 13rem;
+    }
+
+    .mh-roots__node {
+      position: static;
+      grid-row: 1;
+      grid-column: 2;
+    }
+
+    .mh-roots__name {
+      grid-row: 1;
+      grid-column: 1;
+      justify-items: end;
+      text-align: end;
+    }
+
+    .mh-roots__text {
+      grid-row: 1;
+      grid-column: 3;
+    }
+
+    .mh-roots__row:nth-child(even) .mh-roots__name {
+      grid-column: 3;
+      justify-items: start;
+      text-align: start;
+    }
+
+    .mh-roots__row:nth-child(even) .mh-roots__text {
+      grid-column: 1;
+      justify-self: end;
+      text-align: end;
+    }
+  }
+}

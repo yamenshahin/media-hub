@@ -1100,11 +1100,15 @@
     reduceMotion.addEventListener('change', () => players.forEach((player) => player.sync()));
   }
 
-  /* Marks drawn the first time their headline is seen: data-seen="false" → "true". */
+  /*
+   * Marks drawn the first time their host is seen: data-seen="false" → "true".
+   * A host qualifies when it holds a stroke or a line drawing, or asks for the mark
+   * itself (data-mark-seen: a ledger row whose bar grows).
+   */
   function initSeenMarks() {
     if (!('IntersectionObserver' in window)) return;
     document.querySelectorAll('[data-mh-inview="once"]').forEach((host) => {
-      if (!host.querySelector('.mh-swoosh')) return;
+      if (!host.hasAttribute('data-mark-seen') && !host.querySelector('.mh-swoosh, .mh-draw')) return;
       host.dataset.seen = 'false';
       host.addEventListener(
         'mh:seen',
@@ -1900,6 +1904,64 @@
     if ('ResizeObserver' in window) new ResizeObserver(() => aim(activeRow())).observe(band);
   }
 
+  /* ------------------------------------------------------------------ *
+   * Shared: reading lists ([data-reading-list]).
+   * The item on the reading line is the current one: data-active on every
+   * [data-reading-item], the same on the [data-reading-mate] in the same
+   * position (a picture or a rail entry that belongs to the item), and its
+   * index in --mh-read on the list (--mh-read-count holds how many there are).
+   * data-reading-list="hover": the item under a mouse pointer, or holding
+   * focus, becomes current as well.
+   * Without JS no item is marked and the CSS shows every item in full.
+   * ------------------------------------------------------------------ */
+  function initReadingLists() {
+    document.querySelectorAll('[data-reading-list]').forEach((host) => {
+      const items = Array.from(host.querySelectorAll('[data-reading-item]'));
+      const mates = Array.from(host.querySelectorAll('[data-reading-mate]'));
+      if (!items.length) return;
+
+      function apply(index) {
+        items.forEach((item, i) => {
+          item.dataset.active = String(i === index);
+        });
+        mates.forEach((mate, i) => {
+          mate.dataset.active = String(i === index);
+        });
+        host.style.setProperty('--mh-read', String(index));
+      }
+
+      host.style.setProperty('--mh-read-count', String(items.length));
+      if (host.dataset.readingList === 'hover') {
+        items.forEach((item, index) => {
+          item.addEventListener('pointerenter', (event) => {
+            if (event.pointerType === 'mouse') apply(index);
+          });
+          item.addEventListener('focusin', () => apply(index));
+        });
+      }
+      trackReadingLine(host, items, apply);
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Band: form — the contact form has no sender yet (the plugin that sends it
+   * is still to be chosen), so nothing leaves the page. Until then a submit only
+   * swaps the button's wording for its data-sent-label and marks the button
+   * data-state="sent". Replace this part when the form is wired.
+   * ------------------------------------------------------------------ */
+  function initContactForm(band) {
+    const form = band.querySelector('form[data-contact-form]');
+    if (!form) return;
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const button = form.querySelector('[type="submit"]');
+      const label = button && button.querySelector('[data-sent-label]');
+      if (!label) return;
+      label.textContent = label.dataset.sentLabel;
+      button.dataset.state = 'sent';
+    });
+  }
+
   function init() {
     initInView();
     initScrollState();
@@ -1918,6 +1980,8 @@
     initRequestForm(cart);
     initSeenMarks();
     initSequences();
+    initReadingLists();
+    bandsOf('form').forEach(initContactForm);
     bandsOf('story').forEach(initStory);
     document.querySelectorAll('.mh-cine').forEach(initCine);
     bandsOf('range').forEach(initRange);

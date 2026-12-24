@@ -232,4 +232,149 @@
     transform: translate3d(0, 70%, 0);
   }
 
+  /* ---------- Hand-drawn stroke under one word ----------
+   * Two strokes drawn from the start side the first time the headline is seen
+   * (data-seen on the [data-mh-inview="once"] host; set by the script). The svg
+   * stretches with the word, so its height is in em and the stroke scales with
+   * the type.
+   */
+  .mh-swoosh {
+    position: relative;
+    display: inline-block;
+    color: var(--color-primary-container);
+  }
+
+  .mh-swoosh > svg {
+    position: absolute;
+    inset-inline: -6%;
+    top: 100%;
+    width: 112%;
+    height: 0.3em;
+    /* Clear of the word's deepest tail (ر reaches 0.31em under the baseline). */
+    margin-top: -0.04em;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .mh-swoosh path {
+    fill: none;
+    stroke: var(--color-brass);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.25s;
+  }
+
+  .mh-swoosh path + path {
+    stroke-width: 3;
+    transition-duration: 0.55s;
+    transition-delay: 0.8s;
+  }
+
+  [data-seen="false"] .mh-swoosh path {
+    stroke-dashoffset: 1;
+    transition: none;
+  }
+
+  /* The same stroke on a dark band. */
+  .mh-swoosh--light {
+    color: inherit;
+  }
+
+  .mh-swoosh--light path {
+    stroke: var(--color-secondary-fixed);
+  }
+
+  /* ---------- Line drawing that draws itself ----------
+   * the first time its host is seen (data-seen on the [data-mh-inview="once"]
+   * host, set by the script; every shape has pathLength="1").
+   */
+  .mh-draw {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .mh-draw :is(path, circle) {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1.3s cubic-bezier(0.65, 0, 0.35, 1) 0.2s;
+  }
+
+  .mh-draw :is(path, circle):nth-child(2) {
+    transition-delay: 0.45s;
+  }
+
+  .mh-draw :is(path, circle):nth-child(n + 3) {
+    transition-delay: 0.7s;
+  }
+
+  [data-seen="false"] .mh-draw :is(path, circle) {
+    stroke-dashoffset: 1;
+    transition: none;
+  }
+
+  /* ---------- Marquee: a row that never stops ----------
+   * For free content (a sentence, a row of logos, a few phrases): the track holds
+   * its list twice and slides by exactly one list. --mh-marquee-time and
+   * --mh-marquee-gap tune it; --back runs it the other way. It stops under the
+   * pointer; under reduced motion it stands still as one centred, wrapped list.
+   */
+  .mh-marquee {
+    overflow: hidden;
+  }
+
+  .mh-marquee__track {
+    display: flex;
+    width: max-content;
+    animation: mh-ticker var(--mh-marquee-time, 50s) linear infinite;
+    will-change: transform;
+  }
+
+  html[dir="ltr"] .mh-marquee__track {
+    animation-name: mh-ticker-ltr;
+  }
+
+  .mh-marquee--back .mh-marquee__track {
+    animation-direction: reverse;
+  }
+
+  .mh-marquee:hover .mh-marquee__track {
+    animation-play-state: paused;
+  }
+
+  .mh-marquee__list {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--mh-marquee-gap, 2.5rem);
+    padding-inline-end: var(--mh-marquee-gap, 2.5rem);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mh-marquee__track {
+      width: auto;
+      animation: none;
+    }
+
+    .mh-marquee__list {
+      flex-wrap: wrap;
+      flex-shrink: 1;
+      justify-content: center;
+      padding-inline: 1rem;
+    }
+
+    .mh-marquee__list :is(p, span) {
+      white-space: normal;
+      text-align: center;
+    }
+
+    .mh-marquee__list[aria-hidden="true"],
+    .mh-marquee__list > [aria-hidden="true"] {
+      display: none;
+    }
+  }
 }

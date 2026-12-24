@@ -27,10 +27,7 @@ $showreel = (array) ($band['showreel'] ?? []);
 $chat = (array) ($band['chat'] ?? []);
 $review = (array) ($band['review'] ?? []);
 
-// "one *word* here" → the word between asterisks carries the stroke.
-$headline = esc_html(mh_text($band['headline'] ?? ''));
-$stroke = '<svg viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M98 7C70 1 32 2 3 8"/><path pathLength="1" d="M82 14C64 10 42 10 22 13"/></svg>';
-$headline = preg_replace('/\*([^*]+)\*/u', '<span class="mh-swoosh">$1' . $stroke . '</span>', $headline, 1);
+$headline = mh_stroke($band['headline'] ?? '');
 
 $credits = array_filter(array_column((array) ($showreel['credits'] ?? []), 'text'));
 $messages = array_values(array_filter((array) ($chat['messages'] ?? []), static fn($message) => is_array($message) && !empty($message['text'])));

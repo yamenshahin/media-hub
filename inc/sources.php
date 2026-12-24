@@ -1,7 +1,7 @@
 <?php
 /**
- * Shared sources besides packages: case studies, experts, platforms. Each is entered once and read by several
- * bands. Bands only call the functions below.
+ * Shared sources besides packages: case studies, experts, platforms and departments, recognitions. Each is entered
+ * once and read by several bands. Bands only call the functions below.
  */
 
 if (!defined('ABSPATH')) {
@@ -42,25 +42,118 @@ function mh_expert($id): ?array
 	];
 }
 
-/** The platforms entered under Site facts: name, audience, followers, linked package (array or null), "from" price, featured. */
-function mh_platforms(): array
+/**
+ * Every platform and department entered under Site facts, in the order of that list: key, name, audience, line,
+ * link, mark and bird (attachment IDs), followers, views, accounts[] (label, url), linked package (array or null),
+ * "from" price, featured, in_network.
+ */
+function mh_platform_rows(): array
 {
-	$platforms = [];
+	static $rows = null;
+	if ($rows !== null) {
+		return $rows;
+	}
+
+	$rows = [];
 	foreach ((array) mh_site('platforms', []) as $row) {
 		if (!is_array($row) || empty($row['name'])) {
 			continue;
 		}
-		$platforms[] = [
+		$accounts = [];
+		foreach ((array) ($row['accounts'] ?? []) as $account) {
+			if (is_array($account) && !empty($account['label']) && !empty($account['url'])) {
+				$accounts[] = ['label' => (string) $account['label'], 'url' => (string) $account['url']];
+			}
+		}
+		$in_network = $row['in_network'] ?? true; // rows saved before the switch existed are part of the network
+		$rows[] = [
+			'key' => (string) ($row['key'] ?? ''),
 			'name' => (string) $row['name'],
 			'audience' => (string) ($row['audience'] ?? ''),
+			'line' => (string) ($row['line'] ?? ''),
+			'link' => (string) ($row['link'] ?? ''),
+			'mark' => (int) ($row['mark'] ?? 0),
+			'bird' => (int) ($row['bird'] ?? 0),
 			'followers' => (string) ($row['followers'] ?? ''),
+			'views' => (string) ($row['views'] ?? ''),
+			'accounts' => $accounts,
 			'package' => mh_package($row['package'] ?? 0),
 			'price_from' => (float) ($row['price_from'] ?? 0),
 			'featured' => !empty($row['featured']),
+			'in_network' => $in_network === null || $in_network === '' || (bool) $in_network,
 		];
 	}
 
-	return $platforms;
+	return $rows;
+}
+
+/** The platforms an advertiser can book: the rows marked "in the network" (network band, publish scene). */
+function mh_platforms(): array
+{
+	return array_values(array_filter(mh_platform_rows(), static fn($row) => $row['in_network']));
+}
+
+/** The rows a band picked by key, in the band's own order (the ledger band). */
+function mh_departments($keys): array
+{
+	$by_key = array_column(mh_platform_rows(), null, 'key');
+	$picked = [];
+	foreach ((array) $keys as $key) {
+		if (is_string($key) && $key !== '' && isset($by_key[$key])) {
+			$picked[] = $by_key[$key];
+		}
+	}
+
+	return $picked;
+}
+
+// The ledger band's "Departments" choice lists the platforms of Site facts. Filled in when the field is drawn on
+// the edit screen only, so the names never reach acf-json/.
+add_filter('acf/prepare_field/key=field_mh_reach_departments', function ($field) {
+	if (is_array($field)) {
+		$field['choices'] = array_filter(array_column(mh_platform_rows(), 'name', 'key'), 'strlen', ARRAY_FILTER_USE_KEY);
+	}
+
+	return $field;
+});
+
+/**
+ * A figure as it is written ("+3.6M") in its parts: prefix, number, suffix, and its value as a number (K, M and B
+ * count as thousands, millions and billions). Null when it holds no number.
+ */
+function mh_figure(string $figure): ?array
+{
+	if (!preg_match('/^(\D*)(\d[\d.,]*)\s*(.*)$/u', trim($figure), $parts)) {
+		return null;
+	}
+	$scale = ['K' => 1e3, 'M' => 1e6, 'B' => 1e9][strtoupper(substr(trim($parts[3]), 0, 1))] ?? 1;
+
+	return [
+		'prefix' => $parts[1],
+		'number' => $parts[2],
+		'suffix' => $parts[3],
+		'value' => (float) str_replace(',', '', $parts[2]) * $scale,
+	];
+}
+
+/** The recognitions entered under Site facts, in order: label, name, text, photo (attachment ID), photo_alt. */
+function mh_awards(): array
+{
+	$awards = [];
+	foreach ((array) mh_site('awards', []) as $row) {
+		if (!is_array($row) || (empty($row['text']) && empty($row['label']))) {
+			continue;
+		}
+		$awards[] = [
+			'label' => (string) ($row['label'] ?? ''),
+			'name' => (string) ($row['name'] ?? ''),
+			'text' => (string) ($row['text'] ?? ''),
+			'photo' => (int) ($row['photo'] ?? 0),
+			'photo_alt' => (string) ($row['photo_alt'] ?? ''),
+		];
+	}
+
+	return $awards;
 }
 
 /**

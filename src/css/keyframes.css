@@ -145,3 +145,44 @@
     transform: translate3d(0, 14px, 0);
   }
 }
+
+@keyframes mh-inline-open {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes mh-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes mh-flutter {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  30% {
+    transform: translateY(-3px) rotate(-9deg);
+  }
+
+  62% {
+    transform: translateY(1px) rotate(4deg);
+  }
+}
+
+@keyframes mh-glide {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: calc(-100cqw + 2.25rem) 0;
+  }
+}

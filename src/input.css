@@ -28,6 +28,19 @@
 @import "./css/bands/network.css";
 @import "./css/bands/closer-split.css";
 
+/* Inner pages. */
+@import "./css/bands/hero-inline.css";
+@import "./css/bands/hero-poster.css";
+@import "./css/bands/hero-drawing.css";
+@import "./css/bands/lines.css";
+@import "./css/bands/duo.css";
+@import "./css/bands/roots.css";
+@import "./css/bands/honors.css";
+@import "./css/bands/logos.css";
+@import "./css/bands/deck.css";
+@import "./css/bands/reach.css";
+@import "./css/bands/document.css";
+
 @import "./css/keyframes.css";
 
 /*

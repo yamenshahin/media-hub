@@ -1,0 +1,27 @@
+/* Band: logos — rows of logos on the shared marquee. */
+@layer components {
+  /* Calm and grey until the pointer is on one. */
+  .mh-marquee__logo {
+    flex: none;
+    width: 8.5rem;
+    height: 3.5rem;
+    object-fit: contain;
+    opacity: 0.6;
+    filter: grayscale(1);
+    transition:
+      opacity 0.3s ease,
+      filter 0.3s ease;
+  }
+
+  .mh-marquee__logo:hover {
+    opacity: 1;
+    filter: none;
+  }
+
+  @media (min-width: 64rem) {
+    .mh-marquee__logo {
+      width: 10.5rem;
+      height: 4.5rem;
+    }
+  }
+}

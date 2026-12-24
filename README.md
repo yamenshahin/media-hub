@@ -32,8 +32,9 @@ A zero-bloat, standalone Arabic-first (`RTL` / `LTR`) WordPress theme engineered
 ## Architecture Highlights
 
 - **Pages Made of Bands (ACF Flexible Content, Not a Page Builder):** A page is an ordered list of *bands* — finished sections such as a hero, a pinned scroll story or a packages block. Each band is one layout of a single Flexible Content field (`acf-json/group_mh_page_bands.json`) and one template part in `template-parts/bands/` that receives its content as an array. Bands can be added, removed and reordered in the admin, nothing else: there are no generic "text" or "columns" layouts. Where a band was designed in more than one way it carries a *look* choice. Every band stands alone — its own background *tone* (a named set of background, text, accent and button colours in `src/css/tones.css`), its own motion, no page-wide IDs — so it can sit anywhere on any page.
-- **Content Entered Once:** Site facts, the request form's wording and packages live in the database (an ACF options page and a post type, both defined in `acf-json/`). Band text can name a fact as `{placeholder}`. The theme itself ships structure and generic interface words only.
-- **Self-Hosted Fonts, No Third-Party Requests:** Alexandria and IBM Plex Sans Arabic are served from `assets/fonts/` (SIL Open Font License); icons are inline SVG.
+- **Content Entered Once:** Site facts, contact details, the platforms and departments, the recognitions, the request form's wording and packages live in the database (an ACF options page and post types, all defined in `acf-json/`), and every band that shows them reads the same entry. Band text can name a fact as `{placeholder}`. The theme itself ships structure and generic interface words only.
+- **Inner Pages on Their Own Bands:** Pages such as About, Awards, Platforms, Contact and the legal documents are built from bands designed for their content (a headline with reels set in its lines, reading lines, a deck of stacking cards, a ledger with audience bars, a document column with a progress rail), not from the landing pages' bands. A part inside a band can wear a tone of its own (a deck card, a prompt), using the same tone variables.
+- **Self-Hosted Fonts, No Third-Party Requests:** Alexandria and IBM Plex Sans Arabic are served from `assets/fonts/` (SIL Open Font License); icons are inline SVG. The one exception is the map band, which embeds a map frame, lazily, on the page that carries it.
 - **Progressive Reels:** Video loops are mounted only when their slot nears the screen and play only while visible; until then each slot is a poster frame (`inc/media.php`, `assets/js/site.js`).
 - **Single Stylesheet & Zero Block Bloat:** `functions.php` unloads WordPress's default block library (`wp-block-library`, `wp-block-library-rtl`), classic theme styles, and inline global styles (`wp_enqueue_global_styles` in both `<head>` and `wp_footer`). Every page serves **1 compiled stylesheet** (`assets/css/style.min.css`) and **1 deferred script** (`assets/js/site.js`), cache-busted automatically via `filemtime()`.
 - **Tailwind CSS v4 (CSS-First):** Configured directly in `src/input.css` using `@theme` tokens and `@source` globs scanning all `.php` templates and `assets/js/*.js` files — no `tailwind.config.js` required.
@@ -59,8 +60,8 @@ media-hub/
 │   ├── bands.php              # Band layouts, tones, and the loop that renders a page
 │   ├── media.php              # Reel slots and pictures
 │   ├── packages.php           # Packages: the shared source bands and the cart read
-│   ├── sources.php            # Case studies, experts, platforms; cross-band links; inline icons
-│   └── site.php               # Site facts, {placeholders}, prices, menus, brand marks
+│   ├── sources.php            # Case studies, experts, platforms and departments, recognitions; cross-band links; inline icons
+│   └── site.php               # Site facts, {placeholders}, strokes, breadcrumbs, prices, menus, brand marks
 ├── languages/
 │   ├── ar.mo                  # Compiled Arabic translation catalogue
 │   ├── ar.po                  # Arabic Gettext translations
@@ -70,7 +71,7 @@ media-hub/
 │   └── css/                   # Tokens, base, shared parts, tones, header, keyframes
 │       └── bands/             # One stylesheet per band
 ├── template-parts/
-│   ├── bands/                 # One template part per band (four heroes, story, panels, proof, …)
+│   ├── bands/                 # One template part per band (heroes, story, panels, proof, deck, ledger, document, …)
 │   └── site/                  # Mini cart, request form
 ├── footer.php                 # Site footer & footer navigation
 ├── functions.php              # Theme setup and includes

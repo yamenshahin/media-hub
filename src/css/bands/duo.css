@@ -1,0 +1,42 @@
+/* Band: duo — two colour panels, edge to edge. */
+@layer components {
+  /* The band is its own size container, so each panel can keep its copy on the
+   * page's 1360px lines while its colour runs to the screen edge.
+   */
+  .mh-duo {
+    display: grid;
+    container-type: inline-size;
+  }
+
+  .mh-duo__panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 3.5rem 1rem;
+  }
+
+  @media (min-width: 48rem) {
+    .mh-duo__panel {
+      padding-inline: 2rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .mh-duo {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .mh-duo__panel {
+      min-height: 38rem;
+      padding-block: 6rem;
+    }
+
+    .mh-duo__panel--start {
+      padding-inline: max(2rem, calc((100cqw - 1360px) / 2 + 2rem)) 4rem;
+    }
+
+    .mh-duo__panel--end {
+      padding-inline: 4rem max(2rem, calc((100cqw - 1360px) / 2 + 2rem));
+    }
+  }
+}

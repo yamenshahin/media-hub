@@ -1,0 +1,59 @@
+/* Band: hero_inline — a headline with reels set in its lines. */
+@layer components {
+  /* Each .mh-inline-reel is a reel slot the height of the letters. It opens once
+   * from the start side on first paint (clip-path, so nothing moves in the line)
+   * and then just plays.
+   */
+  .mh-inline-title {
+    line-height: 1.36;
+  }
+
+  .mh-inline-title__line {
+    display: block;
+  }
+
+  .mh-inline-reel {
+    position: relative;
+    display: inline-block;
+    width: 1.35em; /* phones: a two-word line with its reel stays on one row */
+    height: 0.8em;
+    margin-inline: 0.1em;
+    overflow: hidden;
+    vertical-align: -0.1em;
+    background: var(--mh-tone-inset, var(--color-sand));
+  }
+
+  @media (min-width: 40rem) {
+    .mh-inline-reel {
+      width: 1.7em;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mh-inline-reel {
+      animation: mh-inline-open 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.3s backwards;
+    }
+
+    .mh-inline-title__line + .mh-inline-title__line .mh-inline-reel {
+      animation-delay: 0.5s;
+    }
+  }
+
+  /* Faint ring of the logo's birds behind the band's end side, turning slowly. */
+  .mh-ghost-ring {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: -9rem;
+    width: 40rem;
+    height: 40rem;
+    translate: 0 -50%;
+    opacity: 0.055;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mh-ghost-ring {
+      animation: mh-turn 200s linear infinite;
+    }
+  }
+}

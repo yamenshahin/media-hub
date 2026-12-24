@@ -1,0 +1,47 @@
+/* Band: hero_drawing — a headline over a bridge that draws itself. */
+@layer components {
+  /* The spans draw once (.mh-draw). The wrapper is its own size container, so
+   * the bird's path is the wrapper's width: it flies from the start side to the
+   * end side, just above the deck of the bridge.
+   */
+  .mh-arches {
+    position: relative;
+    container-type: inline-size;
+  }
+
+  .mh-arches > .mh-draw {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    stroke-width: 5;
+  }
+
+  .mh-arches__bird {
+    position: absolute;
+    bottom: calc(100cqw * 20 / 1200 + 0.3rem);
+    inset-inline-start: 0;
+    width: 1.5rem;
+    color: var(--color-brass);
+  }
+
+  @media (min-width: 48rem) {
+    .mh-arches > .mh-draw {
+      stroke-width: 2.25;
+    }
+
+    .mh-arches__bird {
+      width: 2.25rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mh-arches__bird {
+      animation: mh-glide 20s linear infinite;
+    }
+
+    html[dir="ltr"] .mh-arches__bird {
+      animation-direction: reverse;
+    }
+  }
+}

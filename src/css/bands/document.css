@@ -1,0 +1,125 @@
+/* Band: document — numbered questions in one calm reading column. */
+@layer components {
+  /* The question on the reading line takes a white sheet and a brass edge
+   * (data-active from the script's reading list); nothing is dimmed. From 1024px
+   * up a pinned rail beside the column shows where the reader is: the current
+   * question's number and wording (its [data-reading-mate]) and a progress line
+   * (--mh-read / --mh-read-count).
+   */
+  .mh-doc__item {
+    position: relative;
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.5rem 1rem;
+    scroll-margin-top: 6rem;
+    transition: background-color 0.35s ease;
+  }
+
+  .mh-doc__item::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 3px;
+    background: var(--color-brass);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mh-doc__item[data-active="true"] {
+    background: var(--color-surface-container-lowest);
+  }
+
+  .mh-doc__item[data-active="true"]::before {
+    transform: scaleY(1);
+  }
+
+  .mh-doc__num {
+    font-size: var(--text-label-lg);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.875rem;
+    color: var(--color-outline);
+    transition: color 0.35s ease;
+  }
+
+  .mh-doc__item[data-active="true"] .mh-doc__num {
+    color: var(--color-secondary);
+  }
+
+  .mh-doc__q {
+    font-family: var(--font-headline-sm);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--color-ink);
+  }
+
+  .mh-doc__a {
+    max-width: 44rem;
+    font-size: var(--text-body-lg);
+    line-height: 1.9;
+    color: var(--color-on-surface-variant);
+  }
+
+  .mh-doc__a a,
+  .mh-doc__intro a {
+    color: var(--color-primary-container);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  /* The rail shows one entry: the current question's (the first one without JS). */
+  .mh-doc__now {
+    display: none;
+  }
+
+  .mh-doc__now[data-active="true"],
+  .mh-doc__now:first-child:not([data-active]) {
+    display: block;
+  }
+
+  .mh-doc__now-num {
+    font-family: var(--font-display-lg);
+    font-size: 6rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: var(--color-ink);
+  }
+
+  .mh-doc__progress {
+    position: relative;
+    height: 3px;
+    background: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  }
+
+  .mh-doc__progress > span {
+    position: absolute;
+    inset: 0;
+    background: var(--color-brass);
+    transform: scaleX(calc((var(--mh-read, 0) + 1) / var(--mh-read-count, 1)));
+    /* Grows from the inline start: right edge in RTL, left edge in LTR. */
+    transform-origin: calc(50% - var(--mh-dir) * 50%) 50%;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (min-width: 64rem) {
+    .mh-doc__item {
+      grid-template-columns: 3rem minmax(0, 1fr);
+      column-gap: 1rem;
+      padding: 2rem;
+    }
+
+    .mh-doc__q,
+    .mh-doc__a {
+      grid-column: 2;
+    }
+
+    .mh-doc__q {
+      font-size: 1.5rem;
+      line-height: 1.55;
+    }
+  }
+}

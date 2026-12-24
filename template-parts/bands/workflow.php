@@ -32,7 +32,7 @@ $rule = mh_bundle_rule();
 $bundled = $rule && count($cart_packages) >= $rule['min'];
 // Scene 2: the choices of the third answer. Scene 4: the platforms. Scene 5: the link rows.
 $picks = array_values(array_filter((array) ($band['brief']['picks'] ?? []), static fn($pick) => is_array($pick) && !empty($pick['text'])));
-$platforms = array_values(array_filter(array_column((array) mh_site('platforms', []), 'name')));
+$platforms = array_column(mh_platforms(), 'name');
 $links = array_values(array_filter(array_column((array) ($band['report']['links'] ?? []), 'text')));
 
 $swap = static function (string $off, string $on): string {

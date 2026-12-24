@@ -2,15 +2,19 @@
  * Band tones. A tone is one band background with the text, accent and button colours that read
  * on it. A band carries class mh-band and data-tone; its markup reads the variables below
  * (bg-(--mh-tone-bg), text-(--mh-tone-muted) …) wherever a colour has to follow the tone.
+ * A part inside a band that wears a tone of its own (a door, a deck card) carries class mh-tone
+ * and data-tone instead.
  * Bands whose colours are part of their motion (the scroll story, the range band) set their own.
  */
 @layer components {
   .mh-band,
-  .mh-band[data-tone="canvas"] {
+  :is(.mh-band, .mh-tone)[data-tone="canvas"] {
     --mh-tone-bg: var(--color-canvas);
     --mh-tone-fg: var(--color-ink);
     --mh-tone-muted: var(--color-on-surface-variant);
     --mh-tone-accent: var(--color-primary-container);
+    /* The small line above a heading, a row's number. */
+    --mh-tone-label: var(--color-secondary);
     --mh-tone-cta-bg: var(--color-primary-container);
     --mh-tone-cta-fg: var(--color-on-primary);
     --mh-tone-cta-hover: var(--color-primary);
@@ -18,29 +22,68 @@
     --mh-tone-inset: var(--color-sand);
   }
 
-  .mh-band[data-tone="sand"] {
+  :is(.mh-band, .mh-tone)[data-tone="sand"] {
     --mh-tone-bg: var(--color-sand);
     --mh-tone-fg: var(--color-ink);
     --mh-tone-muted: var(--color-on-surface-variant);
     --mh-tone-accent: var(--color-primary-container);
+    --mh-tone-label: var(--color-secondary);
     --mh-tone-cta-bg: var(--color-ink);
     --mh-tone-cta-fg: var(--color-surface);
     --mh-tone-cta-hover: var(--color-primary-container);
     --mh-tone-inset: var(--color-canvas);
   }
 
-  .mh-band[data-tone="emerald"] {
+  :is(.mh-band, .mh-tone)[data-tone="emerald"] {
     --mh-tone-bg: var(--color-primary-container);
     --mh-tone-fg: var(--color-on-primary);
     --mh-tone-muted: color-mix(in oklab, var(--color-on-primary) 90%, transparent);
     --mh-tone-accent: var(--color-secondary-fixed);
+    --mh-tone-label: var(--color-secondary-fixed);
     --mh-tone-cta-bg: var(--color-surface-container-lowest);
     --mh-tone-cta-fg: var(--color-ink);
     --mh-tone-cta-hover: var(--color-secondary-fixed);
     --mh-tone-inset: var(--color-primary);
   }
 
-  .mh-band {
+  :is(.mh-band, .mh-tone)[data-tone="mustard"] {
+    --mh-tone-bg: var(--color-mustard);
+    --mh-tone-fg: var(--color-ink);
+    --mh-tone-muted: color-mix(in oklab, var(--color-ink) 80%, transparent);
+    --mh-tone-accent: var(--color-primary-container);
+    --mh-tone-label: var(--color-secondary);
+    --mh-tone-cta-bg: var(--color-ink);
+    --mh-tone-cta-fg: var(--color-surface);
+    --mh-tone-cta-hover: var(--color-primary);
+    --mh-tone-inset: var(--color-canvas);
+  }
+
+  :is(.mh-band, .mh-tone)[data-tone="stone"] {
+    --mh-tone-bg: var(--color-stone);
+    --mh-tone-fg: var(--color-ink);
+    --mh-tone-muted: color-mix(in oklab, var(--color-ink) 80%, transparent);
+    --mh-tone-accent: var(--color-primary);
+    --mh-tone-label: var(--color-secondary);
+    --mh-tone-cta-bg: var(--color-ink);
+    --mh-tone-cta-fg: var(--color-surface);
+    --mh-tone-cta-hover: var(--color-primary);
+    --mh-tone-inset: var(--color-canvas);
+  }
+
+  :is(.mh-band, .mh-tone)[data-tone="forest"] {
+    --mh-tone-bg: var(--color-forest);
+    --mh-tone-fg: var(--color-on-tertiary);
+    --mh-tone-muted: color-mix(in oklab, var(--color-on-tertiary) 85%, transparent);
+    --mh-tone-accent: var(--color-secondary-fixed);
+    --mh-tone-label: var(--color-secondary-fixed);
+    --mh-tone-cta-bg: var(--color-surface-container-lowest);
+    --mh-tone-cta-fg: var(--color-ink);
+    --mh-tone-cta-hover: var(--color-secondary-fixed);
+    --mh-tone-inset: var(--color-tertiary);
+  }
+
+  .mh-band,
+  .mh-tone {
     background-color: var(--mh-tone-bg);
     color: var(--mh-tone-fg);
   }

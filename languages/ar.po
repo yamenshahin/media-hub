@@ -3,7 +3,7 @@
 #   wp i18n make-mo languages/ar.po languages
 msgid ""
 msgstr ""
-"Project-Id-Version: Media & Marketing Hub Theme 1.1.0\n"
+"Project-Id-Version: Media & Marketing Hub Theme 1.2.0\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -191,3 +191,11 @@ msgstr "احجز جلسة مع %s"
 #: template-parts/bands/network.php
 msgid "%1$s from %2$s"
 msgstr "%1$s من %2$s"
+
+#: inc/site.php
+msgid "Breadcrumb"
+msgstr "مسار التنقل"
+
+#: inc/site.php
+msgid "Home"
+msgstr "الرئيسية"

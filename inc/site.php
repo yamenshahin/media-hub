@@ -28,7 +28,7 @@ function mh_facts(): array
 	static $facts = null;
 	if ($facts === null) {
 		$facts = [];
-		foreach (['followers', 'followers_number', 'monthly_views', 'platforms_count', 'licence_number', 'founded_year', 'years', 'turnaround', 'languages_count', 'bundle_min', 'bundle_rate', 'currency'] as $name) {
+		foreach (['followers', 'followers_number', 'monthly_views', 'platforms_count', 'licence_number', 'founded_year', 'years', 'turnaround', 'languages_count', 'bundle_min', 'bundle_rate', 'currency', 'phone', 'email'] as $name) {
 			$facts['{' . $name . '}'] = (string) mh_site($name);
 		}
 		$facts['{site_name}'] = get_bloginfo('name');
@@ -44,6 +44,42 @@ function mh_text($text): string
 	$text = (string) $text;
 
 	return strpos($text, '{') === false ? $text : strtr($text, mh_facts());
+}
+
+/**
+ * Band text that may carry a few inline marks: links, and spans that set a direction (a phone number or an email
+ * address inside an Arabic sentence). {placeholders} are filled in. Safe to print as it is.
+ */
+function mh_rich($text): string
+{
+	static $allowed = [
+		'a' => ['href' => true, 'dir' => true, 'class' => true, 'target' => true, 'rel' => true],
+		'span' => ['dir' => true, 'class' => true],
+		'bdi' => ['dir' => true],
+		'strong' => [],
+		'em' => [],
+		'br' => [],
+	];
+
+	return wp_kses(mh_text($text), $allowed);
+}
+
+/** A textarea as its paragraphs: one per line, empty lines dropped. Not escaped. */
+function mh_paragraphs($text): array
+{
+	return array_values(array_filter(array_map('trim', preg_split('/\R+/u', (string) $text))));
+}
+
+/**
+ * A heading with a hand-drawn stroke under one word: "one *word* here" → the word between asterisks carries the
+ * stroke, drawn the first time its [data-mh-inview="once"] host is seen. $light: on a dark band. Safe to print.
+ */
+function mh_stroke($text, bool $light = false): string
+{
+	$stroke = '<svg viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M98 7C70 1 32 2 3 8"/><path pathLength="1" d="M82 14C64 10 42 10 22 13"/></svg>';
+	$class = $light ? 'mh-swoosh mh-swoosh--light' : 'mh-swoosh';
+
+	return preg_replace('/\*([^*]+)\*/u', '<span class="' . $class . '">$1' . $stroke . '</span>', esc_html(mh_text($text)), 1);
 }
 
 /** An amount as the cart script prints it: Western digits, comma between thousands. */
@@ -71,18 +107,50 @@ function mh_arrow_out(): string
 	return is_rtl() ? '↖' : '↗';
 }
 
+/**
+ * An address that is only a #fragment, made to work on every page: it stays as it is when this page has the band
+ * it names (or a part inside that band), and otherwise leads to the same fragment on the home page.
+ */
+function mh_local_url($url): string
+{
+	$url = (string) $url;
+	if (strlen($url) < 2 || $url[0] !== '#') {
+		return $url;
+	}
+	$id = substr($url, 1);
+	foreach (mh_page_bands() as $band) {
+		if ($id === $band['id'] || strpos($id, $band['id'] . '-') === 0) {
+			return $url;
+		}
+	}
+
+	return home_url('/') . $url;
+}
+
 /** A link field (array with url / title / target) as href + target attributes. */
 function mh_link_attrs($link): string
 {
 	if (!is_array($link) || empty($link['url'])) {
 		return 'href="#"';
 	}
-	$attrs = 'href="' . esc_url($link['url']) . '"';
+	$attrs = 'href="' . esc_url(mh_local_url($link['url'])) . '"';
 	if (!empty($link['target'])) {
 		$attrs .= ' target="' . esc_attr($link['target']) . '" rel="noopener"';
 	}
 
 	return $attrs;
+}
+
+/** The breadcrumb of an inner page: the home page, then this page. */
+function mh_breadcrumb(string $class = ''): void
+{
+	?>
+	<nav class="mh-enter flex items-center gap-2.5 font-label-lg text-label-lg text-on-surface-variant <?php echo esc_attr($class); ?>" aria-label="<?php esc_attr_e('Breadcrumb', 'media-hub'); ?>">
+		<a class="transition-colors hover:text-primary-container" href="<?php echo esc_url(home_url('/')); ?>"><?php esc_html_e('Home', 'media-hub'); ?></a>
+		<span aria-hidden="true"><?php echo esc_html(mh_arrow()); ?></span>
+		<span class="text-ink" aria-current="page"><?php echo esc_html(get_the_title(get_queried_object_id())); ?></span>
+	</nav>
+	<?php
 }
 
 /** Top-level items of the menu assigned to a location: [['url' => , 'title' => , 'target' => ], …]. */

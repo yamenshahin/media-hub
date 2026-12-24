@@ -1,0 +1,87 @@
+/* Band: honors — a list beside one pinned frame. */
+@layer components {
+  /* The current row (reading line, pointer or focus) takes a flat fill and a
+   * brass edge, and its photograph shows in the frame. Each photograph sits a
+   * little enlarged in its frame, so a rounded corner that is part of the
+   * photograph itself stays out of sight. With no JS the first photograph shows
+   * and no row is marked.
+   */
+  .mh-honors__row {
+    position: relative;
+    padding: 1.5rem 0;
+    transition: background-color 0.35s ease;
+  }
+
+  .mh-honors__label {
+    font-family: var(--font-title-md);
+    font-size: var(--text-title-md);
+    font-weight: 600;
+    line-height: var(--text-title-md--line-height);
+    color: var(--color-secondary);
+  }
+
+  .mh-honors__text {
+    margin-top: 0.375rem;
+    font-family: var(--font-headline-sm);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--color-ink);
+    transition: color 0.35s ease;
+  }
+
+  .mh-honors__photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transform: scale(1.22);
+    transform-origin: 50% 30%; /* keeps the heads in the frame */
+    transition:
+      opacity 0.5s ease,
+      transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mh-honors__photo[data-active="true"],
+  .mh-honors__photo:first-child:not([data-active]) {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+
+  @media (min-width: 64rem) {
+    .mh-honors__row {
+      padding: 1.75rem 2rem;
+    }
+
+    .mh-honors__row::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: 3px;
+      background: var(--color-brass);
+      transform: scaleY(0);
+      transform-origin: top;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mh-honors__row[data-active="true"] {
+      background: var(--mh-tone-inset, var(--color-sand));
+    }
+
+    .mh-honors__row[data-active="true"]::before {
+      transform: scaleY(1);
+    }
+
+    .mh-honors__row[data-active="false"] .mh-honors__text {
+      color: color-mix(in srgb, var(--color-ink) 55%, transparent);
+    }
+
+    .mh-honors__text {
+      font-size: 1.5rem;
+      line-height: 1.55;
+    }
+  }
+}
