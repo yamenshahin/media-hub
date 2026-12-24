@@ -28,7 +28,7 @@ $pair = $packages; // what is left sits side by side, 7 / 5
 $add = __('Add to cart', 'media-hub');
 $added = __('Added to cart ✓', 'media-hub');
 $card = static function (array $package): string {
-	return 'data-pkg-id="' . esc_attr($package['slug']) . '" data-unit-price="' . esc_attr($package['price']) . '" data-highlight="false"';
+	return 'data-pkg-id="' . esc_attr($package['slug']) . '" data-unit-price="' . esc_attr($package['price']) . '" data-highlight="false"' . mh_shop_product_attr($package['slug']);
 };
 $button = 'add-to-cart min-w-[9rem] font-label-lg text-label-lg whitespace-nowrap transition-colors duration-200';
 $pair_cols = ['lg:col-span-7', 'lg:col-span-5'];

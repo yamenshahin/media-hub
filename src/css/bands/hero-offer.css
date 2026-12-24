@@ -1,0 +1,99 @@
+/* ==========================================================================
+   Band: hero_offer — the wide shape ([data-shape="wide"], 1024px up).
+   The headline runs across the top; under it the wide video stands whole and
+   uncropped beside a narrow column with the line, the price and the buttons.
+
+   Sizing, in two rules that must both hold:
+   1. The band is only as tall as its content. The video is as wide as its
+      column and 16:9, and the band ends right under it. No spare height.
+   2. The band is never taller than the first screen. On a short screen the
+      grid stops at the screen's height and the video gets smaller instead,
+      still 16:9 (.mh-offer__stage is a size container, .mh-offer__film is
+      sized from it), so the whole video is always on the first screen.
+
+   Why both: a strip across the page under the text hid part of the video under
+   the fold, and a band pinned to the full screen height left an empty hole
+   under the headline on a tall screen, where the video could not grow. Hence
+   rule 1: never pin this band's height.
+
+   Outside the layers on purpose: these rules must win over the utility classes
+   that lay out the tall shape on the same elements.
+   ========================================================================== */
+@media (min-width: 1024px) {
+  [data-band="hero_offer"][data-shape="wide"] {
+    padding-block: 2.5rem 3rem;
+  }
+  [data-band="hero_offer"][data-shape="wide"] .mh-offer__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 0 3rem;
+    align-items: start;
+    /* The first screen, less the header (4.75rem) and this band's own padding
+       (5.5rem). The floor keeps the video usable on a very short window. */
+    max-height: max(27rem, calc(100svh - 10.25rem));
+  }
+  /* The text block dissolves, so its four parts sit on the band's own grid. */
+  [data-band="hero_offer"][data-shape="wide"] .mh-offer__text {
+    display: contents;
+  }
+  [data-band="hero_offer"][data-shape="wide"] .mh-offer__text > nav,
+  [data-band="hero_offer"][data-shape="wide"] .mh-offer__text > h1 {
+    grid-column: 1 / -1;
+  }
+  [data-band="hero_offer"][data-shape="wide"] .mh-offer__text > h1 {
+    margin-block: 1.25rem 2rem;
+    font-size: clamp(2.75rem, min(5vw, 9svh), 5.25rem);
+  }
+  [data-band="hero_offer"][data-shape="wide"] .mh-offer__text > p {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: end;
+    margin-top: 0;
+  }
+  [data-band="hero_offer"][data-shape="wide"] .mh-offer__text > div {
+    grid-column: 1;
+    grid-row: 4;
+    margin-top: 2rem;
+  }
+  /* Its own shape gives the stage a height (its width at 16:9), which is what
+     makes the band as tall as the video. When the grid is stopped at the
+     screen's height the stage is squeezed, and the film inside follows. */
+  [data-band="hero_offer"][data-shape="wide"] .mh-offer__stage {
+    container-type: size;
+    display: grid;
+    place-items: end;
+    grid-column: 2;
+    grid-row: 3 / span 2;
+    align-self: stretch;
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+  }
+  [data-band="hero_offer"][data-shape="wide"] .mh-offer__film {
+    width: min(100cqw, 100cqh * 16 / 9);
+    aspect-ratio: 16 / 9;
+  }
+}
+
+/* The tall shape's headline breaks into lines of even length, so no word sits
+   alone on the last line. Same number of lines,
+   only the breaks move. The wide hero keeps its own breaks. A browser without
+   text-wrap: balance shows the headline as before. */
+[data-band="hero_offer"][data-shape="tall"] h1 {
+  text-wrap: balance;
+}
+
+/* The hero video on phones and tablets (under 1024px): service pages show it
+   there too. The tall shape needs no rule here: its
+   reel simply stacks under the text. The wide shape's film is switched on by the
+   1024px rules above, so under that width it is shown here as a plain 16:9 block
+   under the text. */
+@media (max-width: 1023.98px) {
+  [data-band="hero_offer"][data-shape="wide"] .mh-offer__stage {
+    display: block;
+  }
+  [data-band="hero_offer"][data-shape="wide"] .mh-offer__film {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+}

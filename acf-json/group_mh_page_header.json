@@ -1,0 +1,209 @@
+{
+    "key": "group_mh_page_header",
+    "title": "Page header",
+    "fields": [
+        {
+            "key": "field_mh_page_header",
+            "label": "Header",
+            "name": "header",
+            "aria-label": "",
+            "type": "group",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "sub_fields": [
+                {
+                    "key": "field_mh_page_header_kind",
+                    "label": "Header",
+                    "name": "kind",
+                    "aria-label": "",
+                    "type": "select",
+                    "instructions": "A landing page keeps the visitor on it: its menu lists its own bands and its button goes to its own packages.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "choices": {
+                        "": "The site header: the menu of pages",
+                        "closed": "A closed header: this page’s own sections"
+                    },
+                    "default_value": "",
+                    "allow_null": 0,
+                    "multiple": 0,
+                    "ui": 0,
+                    "return_format": "value"
+                },
+                {
+                    "key": "field_mh_page_header_menu",
+                    "label": "Menu",
+                    "name": "menu",
+                    "aria-label": "",
+                    "type": "repeater",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": [
+                        [
+                            {
+                                "field": "field_mh_page_header_kind",
+                                "operator": "==",
+                                "value": "closed"
+                            }
+                        ]
+                    ],
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "layout": "table",
+                    "min": 0,
+                    "max": 0,
+                    "button_label": "Add link",
+                    "sub_fields": [
+                        {
+                            "key": "field_mh_page_header_menu_title",
+                            "label": "Words",
+                            "name": "title",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "40",
+                                "class": "",
+                                "id": ""
+                            }
+                        },
+                        {
+                            "key": "field_mh_page_header_menu_url",
+                            "label": "Address",
+                            "name": "url",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "A band’s anchor, e.g. #packages.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "60",
+                                "class": "",
+                                "id": ""
+                            }
+                        }
+                    ]
+                },
+                {
+                    "key": "field_mh_page_header_button",
+                    "label": "Button",
+                    "name": "button",
+                    "aria-label": "",
+                    "type": "link",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": [
+                        [
+                            {
+                                "field": "field_mh_page_header_kind",
+                                "operator": "==",
+                                "value": "closed"
+                            }
+                        ]
+                    ],
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "return_format": "array"
+                },
+                {
+                    "key": "field_mh_page_header_footer_menu",
+                    "label": "Footer menu",
+                    "name": "footer_menu",
+                    "aria-label": "",
+                    "type": "repeater",
+                    "instructions": "Empty: the menu above.",
+                    "required": 0,
+                    "conditional_logic": [
+                        [
+                            {
+                                "field": "field_mh_page_header_kind",
+                                "operator": "==",
+                                "value": "closed"
+                            }
+                        ]
+                    ],
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "layout": "table",
+                    "min": 0,
+                    "max": 0,
+                    "button_label": "Add link",
+                    "sub_fields": [
+                        {
+                            "key": "field_mh_page_header_footer_menu_title",
+                            "label": "Words",
+                            "name": "title",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "40",
+                                "class": "",
+                                "id": ""
+                            }
+                        },
+                        {
+                            "key": "field_mh_page_header_footer_menu_url",
+                            "label": "Address",
+                            "name": "url",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "60",
+                                "class": "",
+                                "id": ""
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "page"
+            }
+        ]
+    ],
+    "menu_order": 5,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "The site header, or a closed header of the page’s own (a landing page).",
+    "show_in_rest": 0,
+    "modified": 1798098923
+}

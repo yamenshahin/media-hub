@@ -7628,6 +7628,28 @@
                                     }
                                 }
                             ]
+                        },
+                        {
+                            "key": "field_mh_form_sender",
+                            "label": "Receiving form",
+                            "name": "sender",
+                            "aria-label": "",
+                            "type": "post_object",
+                            "instructions": "The form of the form plugin that receives what is sent: it validates, keeps the entry and sends the notification. Empty: the form cannot send.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "post_type": [
+                                "wpcf7_contact_form"
+                            ],
+                            "return_format": "id",
+                            "multiple": 0,
+                            "allow_null": 1,
+                            "ui": 1
                         }
                     ],
                     "min": "",
@@ -7897,6 +7919,546 @@
                     ],
                     "min": "",
                     "max": ""
+                },
+                "layout_mh_hero_index": {
+                    "key": "layout_mh_hero_index",
+                    "name": "hero_index",
+                    "label": "Hero: headline beside the index of the service groups",
+                    "display": "block",
+                    "sub_fields": [
+                        {
+                            "key": "field_mh_hero_index_tone",
+                            "label": "Background",
+                            "name": "tone",
+                            "aria-label": "",
+                            "type": "select",
+                            "instructions": "The band's background with the text and button colours that read on it.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "50",
+                                "class": "",
+                                "id": ""
+                            },
+                            "choices": {
+                                "": "Default",
+                                "canvas": "Canvas",
+                                "sand": "Sand"
+                            },
+                            "default_value": "",
+                            "allow_null": 0,
+                            "multiple": 0,
+                            "ui": 0,
+                            "return_format": "value"
+                        },
+                        {
+                            "key": "field_mh_hero_index_anchor",
+                            "label": "Anchor",
+                            "name": "anchor",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "Short name menu links can point to, e.g. packages for #packages. Latin letters, digits and dashes.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "50",
+                                "class": "",
+                                "id": ""
+                            }
+                        },
+                        {
+                            "key": "field_mh_hero_index_label",
+                            "label": "Label line",
+                            "name": "label",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            }
+                        },
+                        {
+                            "key": "field_mh_hero_index_headline",
+                            "label": "Headline",
+                            "name": "headline",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            }
+                        },
+                        {
+                            "key": "field_mh_hero_index_lead",
+                            "label": "Lead sentence",
+                            "name": "lead",
+                            "aria-label": "",
+                            "type": "textarea",
+                            "instructions": "{services} is replaced by the number of services, with its word.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "rows": 2,
+                            "new_lines": ""
+                        },
+                        {
+                            "key": "field_mh_hero_index_index_label",
+                            "label": "Name of the index",
+                            "name": "index_label",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "Read to screen readers.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            }
+                        }
+                    ],
+                    "min": "",
+                    "max": ""
+                },
+                "layout_mh_goals": {
+                    "key": "layout_mh_goals",
+                    "name": "goals",
+                    "label": "Goals: what a visitor may want, each opening the services closest to it",
+                    "display": "block",
+                    "sub_fields": [
+                        {
+                            "key": "field_mh_goals_anchor",
+                            "label": "Anchor",
+                            "name": "anchor",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "Short name menu links can point to, e.g. packages for #packages. Latin letters, digits and dashes.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "50",
+                                "class": "",
+                                "id": ""
+                            }
+                        },
+                        {
+                            "key": "field_mh_goals_heading",
+                            "label": "Heading",
+                            "name": "heading",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            }
+                        },
+                        {
+                            "key": "field_mh_goals_text",
+                            "label": "Line under the heading",
+                            "name": "text",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            }
+                        },
+                        {
+                            "key": "field_mh_goals_lead",
+                            "label": "Line above the services",
+                            "name": "lead",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "Shown in the light panel, e.g. Start here.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            }
+                        },
+                        {
+                            "key": "field_mh_goals_goals",
+                            "label": "Goals",
+                            "name": "goals",
+                            "aria-label": "",
+                            "type": "repeater",
+                            "instructions": "One is open at a time; the first is open when the page loads.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "layout": "block",
+                            "min": 1,
+                            "max": 0,
+                            "button_label": "Add goal",
+                            "collapsed": "field_mh_goals_goals_say",
+                            "sub_fields": [
+                                {
+                                    "key": "field_mh_goals_goals_say",
+                                    "label": "Goal",
+                                    "name": "say",
+                                    "aria-label": "",
+                                    "type": "text",
+                                    "instructions": "",
+                                    "required": 0,
+                                    "conditional_logic": 0,
+                                    "wrapper": {
+                                        "width": "50",
+                                        "class": "",
+                                        "id": ""
+                                    }
+                                },
+                                {
+                                    "key": "field_mh_goals_goals_picks",
+                                    "label": "Services",
+                                    "name": "picks",
+                                    "aria-label": "",
+                                    "type": "post_object",
+                                    "instructions": "Two or three.",
+                                    "required": 0,
+                                    "conditional_logic": 0,
+                                    "wrapper": {
+                                        "width": "50",
+                                        "class": "",
+                                        "id": ""
+                                    },
+                                    "post_type": [
+                                        "mh_service"
+                                    ],
+                                    "return_format": "id",
+                                    "multiple": 1,
+                                    "allow_null": 1,
+                                    "ui": 1
+                                }
+                            ]
+                        }
+                    ],
+                    "min": "",
+                    "max": ""
+                },
+                "layout_mh_shelves": {
+                    "key": "layout_mh_shelves",
+                    "name": "shelves",
+                    "label": "Shelves: every service by group, as price lists under a pinned bar of the groups",
+                    "display": "block",
+                    "sub_fields": [
+                        {
+                            "key": "field_mh_shelves_anchor",
+                            "label": "Anchor",
+                            "name": "anchor",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "Short name menu links can point to, e.g. packages for #packages. Latin letters, digits and dashes.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "50",
+                                "class": "",
+                                "id": ""
+                            }
+                        },
+                        {
+                            "key": "field_mh_shelves_label",
+                            "label": "Name of the bar",
+                            "name": "label",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "Read to screen readers. The groups, their tones and their services come from Site facts → Services and from the services themselves.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            }
+                        }
+                    ],
+                    "min": "",
+                    "max": ""
+                },
+                "layout_mh_checkout": {
+                    "key": "layout_mh_checkout",
+                    "name": "checkout",
+                    "label": "Checkout: the shop’s checkout and its order-received view",
+                    "display": "block",
+                    "sub_fields": [
+                        {
+                            "key": "field_mh_checkout_anchor",
+                            "label": "Anchor",
+                            "name": "anchor",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "Short name menu links can point to, e.g. packages for #packages. Latin letters, digits and dashes.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "50",
+                                "class": "",
+                                "id": ""
+                            }
+                        },
+                        {
+                            "key": "field_mh_checkout_empty_heading",
+                            "label": "Empty cart: heading",
+                            "name": "empty_heading",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "For the page the shop plugin uses as its checkout page. The page’s own title is the checkout’s title.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "40",
+                                "class": "",
+                                "id": ""
+                            }
+                        },
+                        {
+                            "key": "field_mh_checkout_empty_text",
+                            "label": "Empty cart: line",
+                            "name": "empty_text",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "60",
+                                "class": "",
+                                "id": ""
+                            }
+                        },
+                        {
+                            "key": "field_mh_checkout_empty_button",
+                            "label": "Empty cart: button",
+                            "name": "empty_button",
+                            "aria-label": "",
+                            "type": "link",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "return_format": "array"
+                        },
+                        {
+                            "key": "field_mh_checkout_summary_note",
+                            "label": "Line under the order’s total",
+                            "name": "summary_note",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            }
+                        },
+                        {
+                            "key": "field_mh_checkout_notes_placeholder",
+                            "label": "Notes: example shown in the empty box",
+                            "name": "notes_placeholder",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            }
+                        },
+                        {
+                            "key": "field_mh_checkout_note",
+                            "label": "Line beside the button",
+                            "name": "note",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "Optional. The same line shows why an order could not be placed.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            }
+                        },
+                        {
+                            "key": "field_mh_checkout_received_title",
+                            "label": "Order received: headline",
+                            "name": "received_title",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            }
+                        },
+                        {
+                            "key": "field_mh_checkout_received_ref_label",
+                            "label": "Order received: words before the order’s number",
+                            "name": "received_ref_label",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "40",
+                                "class": "",
+                                "id": ""
+                            }
+                        },
+                        {
+                            "key": "field_mh_checkout_received_text",
+                            "label": "Order received: line",
+                            "name": "received_text",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "60",
+                                "class": "",
+                                "id": ""
+                            }
+                        },
+                        {
+                            "key": "field_mh_checkout_next_heading",
+                            "label": "What happens now: heading",
+                            "name": "next_heading",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            }
+                        },
+                        {
+                            "key": "field_mh_checkout_next_steps",
+                            "label": "What happens now: steps",
+                            "name": "next_steps",
+                            "aria-label": "",
+                            "type": "repeater",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "layout": "table",
+                            "min": 0,
+                            "max": 0,
+                            "button_label": "Add step",
+                            "sub_fields": [
+                                {
+                                    "key": "field_mh_checkout_next_steps_title",
+                                    "label": "Step",
+                                    "name": "title",
+                                    "aria-label": "",
+                                    "type": "text",
+                                    "instructions": "",
+                                    "required": 0,
+                                    "conditional_logic": 0,
+                                    "wrapper": {
+                                        "width": "35",
+                                        "class": "",
+                                        "id": ""
+                                    }
+                                },
+                                {
+                                    "key": "field_mh_checkout_next_steps_text",
+                                    "label": "Line",
+                                    "name": "text",
+                                    "aria-label": "",
+                                    "type": "text",
+                                    "instructions": "",
+                                    "required": 0,
+                                    "conditional_logic": 0,
+                                    "wrapper": {
+                                        "width": "65",
+                                        "class": "",
+                                        "id": ""
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "key": "field_mh_checkout_received_button",
+                            "label": "Order received: button",
+                            "name": "received_button",
+                            "aria-label": "",
+                            "type": "link",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "50",
+                                "class": "",
+                                "id": ""
+                            },
+                            "return_format": "array"
+                        },
+                        {
+                            "key": "field_mh_checkout_received_link",
+                            "label": "Order received: text link",
+                            "name": "received_link",
+                            "aria-label": "",
+                            "type": "link",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "50",
+                                "class": "",
+                                "id": ""
+                            },
+                            "return_format": "array"
+                        }
+                    ],
+                    "min": "",
+                    "max": ""
                 }
             },
             "min": "",
@@ -7922,5 +8484,5 @@
     "active": true,
     "description": "The bands a page is made of.",
     "show_in_rest": 0,
-    "modified": 1798014288
+    "modified": 1798098923
 }

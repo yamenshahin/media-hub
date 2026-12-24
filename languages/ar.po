@@ -3,7 +3,7 @@
 #   wp i18n make-mo languages/ar.po languages
 msgid ""
 msgstr ""
-"Project-Id-Version: Media & Marketing Hub Theme 1.2.0\n"
+"Project-Id-Version: Media & Marketing Hub Theme 1.3.0\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -199,3 +199,270 @@ msgstr "مسار التنقل"
 #: inc/site.php
 msgid "Home"
 msgstr "الرئيسية"
+
+#: inc/forms.php
+msgid "Leave this field empty"
+msgstr "اترك هذا الحقل فارغاً"
+
+#: inc/media.php
+msgid "Larger view"
+msgstr "عرض مكبّر"
+
+#: inc/services.php
+msgid "By quote"
+msgstr "بعرض سعر"
+
+#. translators: %s: number of packages
+#: inc/services.php
+msgid "%s package"
+msgid_plural "%s packages"
+msgstr[0] "%s باقة"
+msgstr[1] "باقة واحدة"
+msgstr[2] "باقتان"
+msgstr[3] "%s باقات"
+msgstr[4] "%s باقة"
+msgstr[5] "%s باقة"
+
+#. translators: %s: number of single services
+#: inc/services.php
+msgid "%s single service"
+msgid_plural "%s single services"
+msgstr[0] "%s خدمة مفردة"
+msgstr[1] "خدمة مفردة واحدة"
+msgstr[2] "خدمتان مفردتان"
+msgstr[3] "%s خدمات مفردة"
+msgstr[4] "%s خدمة مفردة"
+msgstr[5] "%s خدمة مفردة"
+
+#. translators: %s: number of banner sizes
+#: inc/services.php
+msgid "%s banner"
+msgid_plural "%s banners"
+msgstr[0] "%s بنر"
+msgstr[1] "بنر واحد"
+msgstr[2] "بنران"
+msgstr[3] "%s بنرات"
+msgstr[4] "%s بنراً"
+msgstr[5] "%s بنر"
+
+#. translators: %s: number of services
+#: inc/services.php
+msgid "%s service"
+msgid_plural "%s services"
+msgstr[0] "%s خدمة"
+msgstr[1] "خدمة واحدة"
+msgstr[2] "خدمتان"
+msgstr[3] "%s خدمات"
+msgstr[4] "%s خدمة"
+msgstr[5] "%s خدمة"
+
+#: inc/services.php
+msgid "Choose your package"
+msgstr "اختر باقتك"
+
+#: inc/services.php
+msgid "Choose your service"
+msgstr "اختر خدمتك"
+
+#: inc/services.php
+msgid "Request a quote"
+msgstr "اطلب عرض سعر"
+
+#: template-parts/bands/form.php
+msgid "Your message could not be sent. Check your connection and try again."
+msgstr "تعذّر إرسال رسالتك. تحقق من اتصالك وحاول مرة أخرى."
+
+#: template-parts/site/request-form.php
+msgid "Your request could not be sent. Check your connection and try again."
+msgstr "تعذّر إرسال طلبك. تحقق من اتصالك وحاول مرة أخرى."
+
+#: template-parts/bands/hero-offer.php
+msgid "Starts from"
+msgstr "يبدأ من"
+
+#: template-parts/bands/menu.php
+msgid "Add"
+msgstr "أضف"
+
+#: template-parts/bands/menu.php
+msgid "Added ✓"
+msgstr "أُضيفت ✓"
+
+#. translators: 1: discount in percent, 2: number of services that earns it
+#: template-parts/bands/menu.php
+msgid "%1$s%% off automatically from %2$s services up"
+msgstr "خصم %1$s%% تلقائيًا عند %2$s خدمات أو أكثر"
+
+#: template-parts/bands/menu.php
+msgid "Quantity"
+msgstr "العدد"
+
+#: template-parts/bands/samples.php
+msgid "Press any sample to enlarge it"
+msgstr "اضغط على أي نموذج لتكبيره"
+
+#: template-parts/bands/samples.php
+msgid "Previous samples"
+msgstr "النماذج السابقة"
+
+#: template-parts/bands/samples.php
+msgid "Next samples"
+msgstr "النماذج التالية"
+
+#. translators: %s: the band's heading
+#: template-parts/bands/samples.php
+msgid "%s, scroll sideways"
+msgstr "%s، مرّر أفقيًا"
+
+#. translators: 1: number of services with its word, 2: lowest price with its currency
+#: template-parts/bands/shelves.php
+msgid "%1$s · from %2$s"
+msgstr "%1$s · من %2$s"
+
+#: template-parts/bands/shelves.php
+msgctxt "before a price"
+msgid "from"
+msgstr "من"
+
+#: template-parts/bands/tiers.php
+msgid "Choose the package on show"
+msgstr "اختر الباقة المعروضة"
+
+#: template-parts/bands/tiers.php
+msgid "Most requested"
+msgstr "الأكثر طلبًا"
+
+#: template-parts/bands/tiers.php
+msgid "Included"
+msgstr "مشمول"
+
+#: template-parts/bands/tiers.php
+msgid "Added to your order ✓"
+msgstr "أُضيفت إلى طلبك ✓"
+
+#: template-parts/bands/tiers.php
+msgid "Add the package"
+msgstr "أضف الباقة"
+
+#: template-parts/site/order-bar.php
+msgid "Your order"
+msgstr "طلبك"
+
+#: template-parts/site/order-bar.php
+msgid "Review the order"
+msgstr "مراجعة الطلب"
+
+#. translators: %s: discount in percent
+#: template-parts/site/order-bar.php
+msgid "after %s%% off"
+msgstr "بعد خصم %s%%"
+
+#: template-parts/site/viewer.php
+msgid "Close"
+msgstr "إغلاق"
+
+#: template-parts/site/viewer.php
+msgid "Previous"
+msgstr "السابق"
+
+#: template-parts/site/viewer.php
+msgid "Next"
+msgstr "التالي"
+
+#. translators: %s: discount in percent
+#: inc/shop.php
+msgid "Multi-service discount (%s%%)"
+msgstr "خصم الخدمات المتعددة (%s%%)"
+
+#: inc/shop.php
+msgid "Full name"
+msgstr "الاسم الكامل"
+
+#: inc/shop.php
+msgid "Enter a valid mobile number."
+msgstr "اكتب رقم جوال صحيحاً."
+
+#: template-parts/bands/checkout.php
+msgid "Details and payment"
+msgstr "بياناتك والدفع"
+
+#: template-parts/bands/checkout.php
+msgid "Confirmation"
+msgstr "التأكيد"
+
+#: template-parts/bands/checkout.php
+msgid "Stages of the order"
+msgstr "مراحل الطلب"
+
+#: template-parts/bands/checkout.php
+msgid "Name"
+msgstr "الاسم"
+
+#: template-parts/bands/checkout.php
+msgid "Organisation or company"
+msgstr "الجهة أو الشركة"
+
+#: template-parts/bands/checkout.php
+msgid "Mobile"
+msgstr "الجوال"
+
+#: template-parts/bands/checkout.php
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+#: template-parts/bands/checkout.php
+msgid "Payment method"
+msgstr "طريقة الدفع"
+
+#: template-parts/bands/checkout.php
+msgid "Notes"
+msgstr "ملاحظات"
+
+#: template-parts/bands/checkout.php
+msgid "Order details"
+msgstr "تفاصيل الطلب"
+
+#: template-parts/bands/checkout.php
+msgid "(optional)"
+msgstr "(اختياري)"
+
+#: template-parts/bands/checkout.php
+msgid "Your order could not be placed. Check your connection and try again."
+msgstr "تعذّر إتمام طلبك. تحقق من اتصالك وحاول مرة أخرى."
+
+#: template-parts/bands/checkout.php
+msgid "Edit the order"
+msgstr "تعديل الطلب"
+
+#: template-parts/bands/checkout.php
+msgid "Your details"
+msgstr "بياناتك"
+
+#: template-parts/bands/checkout.php
+msgid "Write your full name."
+msgstr "اكتب اسمك الكامل."
+
+#: template-parts/bands/checkout.php
+msgid "Mobile number"
+msgstr "رقم الجوال"
+
+#: template-parts/bands/checkout.php
+msgid "Write a valid email address."
+msgstr "اكتب بريداً إلكترونياً صحيحاً."
+
+#: template-parts/bands/checkout.php
+msgid "Notes on the order"
+msgstr "ملاحظات على الطلب"
+
+#. translators: 1: link to the terms, 2: link to the privacy policy
+#: template-parts/bands/checkout.php
+msgid "I agree to the %1$s and the %2$s"
+msgstr "أوافق على %1$s و%2$s"
+
+#: template-parts/bands/checkout.php
+msgid "Agree to the terms to place the order."
+msgstr "وافق على الشروط لإتمام الطلب."
+
+#: template-parts/bands/checkout.php
+msgid "Place the order"
+msgstr "تأكيد الطلب"

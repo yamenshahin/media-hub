@@ -1,0 +1,112 @@
+/* Band: samples — frames of different shapes standing on one base line, in a rail moved by arrows. */
+@layer components {
+  .mh-samples__rail {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 1rem;
+    scrollbar-width: none;
+  }
+  /* An endless rail (data-rail-loop, site.js): a continuous band with a strip
+     of the neighbouring sample at each edge. It has no starting margin and no
+     snapping; the arrows place the samples. */
+  .mh-samples__rail[data-rail-loop] {
+    scroll-snap-type: none;
+  }
+  .mh-samples__rail[data-rail-loop] .mh-samples__track {
+    padding-inline: 0;
+  }
+  .mh-samples__rail::-webkit-scrollbar {
+    display: none;
+  }
+  .mh-samples__rail:focus-visible {
+    outline: 2px solid var(--color-secondary-container);
+    outline-offset: -2px;
+  }
+  .mh-samples__track {
+    display: flex;
+    align-items: flex-end;
+    gap: 1rem;
+    width: max-content;
+    padding-inline: 1rem;
+  }
+  /* Frames stop at the rail's starting edge, the same place the arrows bring
+     them to (centre snapping left some frames cut at every stop). */
+  .mh-sample {
+    flex: none;
+    scroll-snap-align: start;
+  }
+  /* position: relative keeps the reel that the script lays over the poster inside its frame. */
+  .mh-sample__frame {
+    position: relative;
+    height: 18rem;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--color-on-tertiary) 8%, transparent);
+  }
+  .mh-sample[data-shape="tall"] .mh-sample__frame {
+    aspect-ratio: 3 / 4;
+  }
+  .mh-sample[data-shape="wide"] .mh-sample__frame {
+    aspect-ratio: 16 / 9;
+  }
+  .mh-sample[data-shape="square"] .mh-sample__frame {
+    aspect-ratio: 1;
+  }
+  .mh-sample[data-size="small"] .mh-sample__frame {
+    height: 13rem;
+  }
+  .mh-sample__frame > video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .mh-sample figcaption {
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    opacity: 0.8;
+  }
+  @media (min-width: 1024px) {
+    .mh-samples__track {
+      gap: 1.5rem;
+      padding-inline: max(2rem, calc((100vw - 1360px) / 2 + 2rem));
+    }
+    .mh-samples__rail {
+      scroll-padding-inline: max(2rem, calc((100vw - 1360px) / 2 + 2rem));
+    }
+    .mh-sample__frame {
+      height: 27rem;
+    }
+    .mh-sample[data-size="small"] .mh-sample__frame {
+      height: 19rem;
+    }
+  }
+}
+
+/* The rail's arrows: flat squares on the deep forest
+   band, dimmed at the end they cannot go past. */
+@layer components {
+  .mh-rail-btn {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    background: color-mix(in srgb, var(--color-on-tertiary) 12%, transparent);
+    color: var(--color-on-tertiary);
+    font-size: 1.25rem;
+    line-height: 1;
+    transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+  }
+  .mh-rail-btn:not(:disabled):hover {
+    background: var(--color-secondary-container);
+    color: var(--color-ink);
+  }
+  .mh-rail-btn:focus-visible {
+    outline: 2px solid var(--color-secondary-container);
+    outline-offset: 2px;
+  }
+  .mh-rail-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}

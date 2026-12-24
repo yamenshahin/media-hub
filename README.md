@@ -34,6 +34,10 @@ A zero-bloat, standalone Arabic-first (`RTL` / `LTR`) WordPress theme engineered
 - **Pages Made of Bands (ACF Flexible Content, Not a Page Builder):** A page is an ordered list of *bands* — finished sections such as a hero, a pinned scroll story or a packages block. Each band is one layout of a single Flexible Content field (`acf-json/group_mh_page_bands.json`) and one template part in `template-parts/bands/` that receives its content as an array. Bands can be added, removed and reordered in the admin, nothing else: there are no generic "text" or "columns" layouts. Where a band was designed in more than one way it carries a *look* choice. Every band stands alone — its own background *tone* (a named set of background, text, accent and button colours in `src/css/tones.css`), its own motion, no page-wide IDs — so it can sit anywhere on any page.
 - **Content Entered Once:** Site facts, contact details, the platforms and departments, the recognitions, the request form's wording and packages live in the database (an ACF options page and post types, all defined in `acf-json/`), and every band that shows them reads the same entry. Band text can name a fact as `{placeholder}`. The theme itself ships structure and generic interface words only.
 - **Inner Pages on Their Own Bands:** Pages such as About, Awards, Platforms, Contact and the legal documents are built from bands designed for their content (a headline with reels set in its lines, reading lines, a deck of stacking cards, a ledger with audience bars, a document column with a progress rail), not from the landing pages' bands. A part inside a band can wear a tone of its own (a deck card, a prompt), using the same tone variables.
+- **Services: One Template, Prices Entered Once:** A service that is sold is a post of its own type (`mh_service`) holding its text, its packages (compared row by row), its single services and their prices. Every service page wears the same bands in the same order, built from those fields, and a band the service has nothing for is left out (`inc/services.php`, `single-mh_service.php`). The "from" price, the related services and the counts on the services page are worked out, never typed. The services page lists every service by group as price lists under a pinned bar of the groups.
+- **The Theme's Own Cart, WooCommerce Behind It:** The cart is the theme's own markup (a button and a sheet in the header, an order bar on service pages, counters and add buttons). With WooCommerce active it reads and writes the plugin's cart through the Store API, the bundle discount is applied to the plugin's totals as a fee, and checkout is a band of the theme (`template-parts/bands/checkout.php`) that posts its own form to the plugin's checkout and shows the order-received view. Everything that can be bought is mirrored as a hidden, virtual product whose price is entered once, on the service (`inc/shop.php`); products have no page, catalogue, search result or sitemap entry of their own. The plugin's stylesheets and scripts load on its account pages only. Without the plugin the cart lives in the browser and checkout writes the order into the page's request form.
+- **Forms That Send, With the Theme's Own Markup:** The request sheet and the contact form keep their designed markup and states. Behind each stands a Contact Form 7 form named in the admin: the script posts to that form's REST address, the plugin validates, sends the notification and, with Flamingo, keeps the entry. A hidden field and a signed, timed token fetched on first touch mark automated submissions as spam (`inc/forms.php`). The plugin's own markup, script and stylesheet are not loaded.
+- **Two Headers:** Pages wear the site header (a menu of pages, the current page marked); a landing page can wear a closed header of its own, whose menu lists its own bands.
 - **Self-Hosted Fonts, No Third-Party Requests:** Alexandria and IBM Plex Sans Arabic are served from `assets/fonts/` (SIL Open Font License); icons are inline SVG. The one exception is the map band, which embeds a map frame, lazily, on the page that carries it.
 - **Progressive Reels:** Video loops are mounted only when their slot nears the screen and play only while visible; until then each slot is a poster frame (`inc/media.php`, `assets/js/site.js`).
 - **Single Stylesheet & Zero Block Bloat:** `functions.php` unloads WordPress's default block library (`wp-block-library`, `wp-block-library-rtl`), classic theme styles, and inline global styles (`wp_enqueue_global_styles` in both `<head>` and `wp_footer`). Every page serves **1 compiled stylesheet** (`assets/css/style.min.css`) and **1 deferred script** (`assets/js/site.js`), cache-busted automatically via `filemtime()`.
@@ -48,20 +52,23 @@ A zero-bloat, standalone Arabic-first (`RTL` / `LTR`) WordPress theme engineered
 
 ```text
 media-hub/
-├── acf-json/                  # ACF Pro Local JSON: page bands, site facts, packages, case studies, experts
+├── acf-json/                  # ACF Pro Local JSON: page bands, page header, site facts, services, packages, case studies, experts
 ├── assets/
 │   ├── css/
 │   │   └── style.min.css      # Compiled & minified Tailwind CSS v4 bundle (enqueued)
 │   ├── fonts/                 # Self-hosted woff2 (Arabic + Latin subsets)
 │   └── js/
-│       └── site.js            # Deferred vanilla JS: header sheets, cart, reels, band motion
+│       └── site.js            # Deferred vanilla JS: header sheets, cart, order bar, viewer, forms that send, reels, band motion
 ├── inc/
 │   ├── assets.php             # Enqueues, font preloads, unloaded WordPress block styles
 │   ├── bands.php              # Band layouts, tones, and the loop that renders a page
+│   ├── forms.php              # Forms that send: where they post, their hidden fields, the spam guard
 │   ├── media.php              # Reel slots and pictures
 │   ├── packages.php           # Packages: the shared source bands and the cart read
+│   ├── services.php           # Services: prices, related services, the bands of a service page, the services lists
+│   ├── shop.php               # WooCommerce behind the cart: mirrored hidden products, cart totals, checkout fields, the plugin's assets
 │   ├── sources.php            # Case studies, experts, platforms and departments, recognitions; cross-band links; inline icons
-│   └── site.php               # Site facts, {placeholders}, strokes, breadcrumbs, prices, menus, brand marks
+│   └── site.php               # Site facts, {placeholders}, strokes, breadcrumbs, prices, menus, the two headers, brand marks
 ├── languages/
 │   ├── ar.mo                  # Compiled Arabic translation catalogue
 │   ├── ar.po                  # Arabic Gettext translations
@@ -71,13 +78,14 @@ media-hub/
 │   └── css/                   # Tokens, base, shared parts, tones, header, keyframes
 │       └── bands/             # One stylesheet per band
 ├── template-parts/
-│   ├── bands/                 # One template part per band (heroes, story, panels, proof, deck, ledger, document, …)
-│   └── site/                  # Mini cart, request form
+│   ├── bands/                 # One template part per band (heroes, story, panels, proof, deck, ledger, document, tiers, menu, shelves, checkout, …)
+│   └── site/                  # Mini cart, request form, order bar, large viewer
 ├── footer.php                 # Site footer & footer navigation
 ├── functions.php              # Theme setup and includes
 ├── header.php                 # Document head, brand marks, sticky header, phone menu
 ├── index.php                  # Semantic fallback loop template
 ├── page.php                   # Pages: the page's bands in order
+├── single-mh_service.php      # A service page: the same bands for every service
 ├── screenshot.png             # Theme thumbnail shown under Appearance → Themes (a drawing, no site content)
 ├── package.json               # Tailwind CSS v4 CLI build & watch scripts
 └── style.css                  # WordPress theme metadata header only (not enqueued)

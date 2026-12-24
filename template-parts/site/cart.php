@@ -2,9 +2,13 @@
 /**
  * Mini cart sheet (inside the site header).
  *
- * The cart lives in the browser: the script clones a line from the <template> for every package added and keeps
- * the sums (assets/js/site.js, "Cart"). The bundle rule comes from Site facts (data-bundle-*). Checkout hands the
- * cart summary to the page's request form, or to the request page when the page has no form.
+ * The script clones a line from the <template> for every item added and keeps the sums (assets/js/site.js,
+ * "Cart"). The bundle rule comes from Site facts (data-bundle-*).
+ *
+ * With the shop plugin active (inc/shop.php) the cart is the shop's own: the sheet names the shop's cart address
+ * (data-cart-api), the script reads and writes it there, and checkout goes to the shop's checkout. Without it the
+ * cart lives in the browser, and checkout hands the cart summary to the page's request form, or to the request
+ * page when the page has no form.
  */
 
 if (!defined('ABSPATH')) {
@@ -27,11 +31,12 @@ $summary_line = __('{name} × {qty}', 'media-hub');
 $summary_total = sprintf(__('Total: {total} %s', 'media-hub'), $currency);
 /* translators: %s: discount in percent */
 $summary_discount = sprintf(__('after the %s%% bundle discount', 'media-hub'), $rate);
+$checkout_url = mh_shop_checkout_url();
 $line_button = 'flex size-6 items-center justify-center bg-surface-container-lowest font-label-lg text-label-lg text-ink transition-colors hover:bg-surface-container-high';
 ?>
 <div class="mh-drawer absolute end-4 top-full w-[min(24rem,calc(100%-2rem))] bg-surface-container-lowest p-4 shadow-xl md:end-8 md:w-[min(24rem,calc(100%-4rem))]"
 	id="mini-cart" role="dialog" aria-labelledby="mini-cart-title" data-open="false" inert
-	<?php if ($rule): ?>data-bundle-min="<?php echo (int) $rule['min']; ?>" data-bundle-rate="<?php echo esc_attr($rule['rate']); ?>"<?php endif; ?>>
+	<?php if ($rule): ?>data-bundle-min="<?php echo (int) $rule['min']; ?>" data-bundle-rate="<?php echo esc_attr($rule['rate']); ?>"<?php endif; ?><?php echo mh_shop_cart_attrs(); // phpcs:ignore WordPress.Security.EscapeOutput ?>>
 	<div class="mb-3 flex items-center justify-between gap-3">
 		<h2 class="font-title-md text-title-md text-ink" id="mini-cart-title">
 			<?php esc_html_e('Cart', 'media-hub'); ?>
@@ -67,7 +72,7 @@ $line_button = 'flex size-6 items-center justify-center bg-surface-container-low
 	</div>
 
 	<a class="mh-spark mt-4 flex items-center justify-center gap-2 bg-primary-container px-5 py-3 font-label-lg text-label-lg text-on-primary transition-colors duration-200 hover:bg-primary"
-		id="mini-cart-checkout" href="<?php echo esc_url(mh_band_url('request')); ?>" data-request-type="cart"
+		id="mini-cart-checkout" <?php if ($checkout_url !== ''): ?>href="<?php echo esc_url($checkout_url); ?>"<?php else: ?>href="<?php echo esc_url(mh_band_url('request')); ?>" data-request-type="cart"<?php endif; ?>
 		data-summary-line="<?php echo esc_attr($summary_line); ?>"
 		data-summary-total="<?php echo esc_attr($summary_total); ?>"
 		<?php if ($rule): ?>data-summary-discount="<?php echo esc_attr($summary_discount); ?>"<?php endif; ?>>

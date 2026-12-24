@@ -1,0 +1,11 @@
+/* Band: related — three services that go with this one; the arrow steps forward on hover. */
+@layer components {
+  .mh-related__go {
+    font-size: 1.5rem;
+    line-height: 1;
+    transition: translate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .mh-related:is(:hover, :focus-visible) .mh-related__go {
+    translate: calc(var(--mh-dir, -1) * 0.5rem) 0;
+  }
+}

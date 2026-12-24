@@ -26,11 +26,12 @@
     transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .mh-nav-link[aria-current="location"] {
+  /* Current: the band being read on this page (location), or the page itself (page; true = the section it belongs to). */
+  .mh-nav-link:is([aria-current="location"], [aria-current="page"], [aria-current="true"]) {
     color: var(--color-primary-container);
   }
 
-  .mh-nav-link[aria-current="location"]::after {
+  .mh-nav-link:is([aria-current="location"], [aria-current="page"], [aria-current="true"])::after {
     transform: scaleX(1);
   }
 
@@ -98,4 +99,14 @@
       transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
       visibility 0s;
   }
+}
+
+/*
+ * The shop plugin's own stylesheet, which loads on its account pages only, sizes every picture on the page. The
+ * site's header and footer keep their own sizes. Outside the layers on purpose: that stylesheet is not layered, so
+ * only a rule that is not layered either can hand the sizes back.
+ */
+.woocommerce-page :is(#site-header, footer) img {
+    height: revert-layer;
+    max-width: revert-layer;
 }

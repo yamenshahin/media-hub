@@ -3,7 +3,8 @@
  * Page bands.
  *
  * A band is one finished section of a page. A page is a list of bands: the rows of its Flexible Content field
- * "bands" (acf-json/group_mh_page_bands.json), one layout per band. In the admin bands can be added, removed and
+ * "bands" (acf-json/group_mh_page_bands.json), one layout per band. A service page is the one exception: its list
+ * of bands is the same for every service and is built from the service's own fields (inc/services.php). In the admin bands can be added, removed and
  * reordered, nothing else. Each band is its own template part in template-parts/bands/ and receives its content
  * as an array, so it can sit anywhere on any page: its own background (tone), its own motion, no page-wide IDs.
  *
@@ -66,6 +67,22 @@ function mh_band_layouts(): array
 		'map' => ['tones' => ['sand', 'canvas']],
 		'document' => ['tones' => ['canvas', 'sand']],
 		'closer_statement' => ['tones' => ['emerald', 'forest']],
+
+		// The services page.
+		'hero_index' => ['tones' => ['canvas', 'sand']],
+		'goals' => ['tones' => []], // deep forest, with a light panel
+		'shelves' => ['tones' => []], // every group wears its own tone
+		'checkout' => ['tones' => []], // the shop's checkout: canvas beside a deep forest order panel
+
+		// A service page (inc/services.php): the same bands for every service, fed from the service itself, so they
+		// are not offered in a page's Flexible Content field.
+		'hero_offer' => ['tones' => ['canvas']],
+		'samples' => ['tones' => []], // deep forest
+		'tiers' => ['tones' => ['sand']],
+		'menu' => ['tones' => ['canvas']],
+		'reasons' => ['tones' => ['sand']],
+		'faq' => ['tones' => ['canvas']],
+		'related' => ['tones' => ['sand']],
 	];
 }
 
@@ -76,6 +93,11 @@ function mh_page_bands(?int $post_id = null): array
 	$post_id = $post_id ?: (int) get_queried_object_id();
 	if (isset($cache[$post_id])) {
 		return $cache[$post_id];
+	}
+
+	// A service page is not composed in the admin: its bands follow from the service (inc/services.php).
+	if ($post_id && get_post_type($post_id) === 'mh_service') {
+		return $cache[$post_id] = mh_service_bands($post_id);
 	}
 
 	$layouts = mh_band_layouts();

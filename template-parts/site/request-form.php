@@ -6,7 +6,11 @@
  * It opens from the band's own button ([data-request-open]) and from every link to the band; such a link can
  * prefill it with data-request-type / data-request-note (the mini-cart checkout sends the cart summary).
  * data-request-scroll: a hand-off lands on the band with the sheet already open. data-request-fresh: a link with
- * no note clears the note left by an earlier link. Nothing is sent anywhere yet (assets/js/site.js).
+ * no note clears the note left by an earlier link.
+ *
+ * Sending: the form posts to the receiving form named under Site facts → Request form (inc/forms.php), which
+ * validates it, keeps the entry and sends the notification. The confirmation card shows only once that has
+ * happened; when it cannot, the line beside the button says so (data-form-status) and the form stays as filled in.
  *
  * $args: variant ('boxed': the split closer's sheet, whose confirmation carries a check mark and a link back to the
  * packages); sheet_class (classes of the white sheet); scroll (where a hand-off lands: 'band', the default, or 'panel',
@@ -25,12 +29,15 @@ $label = 'font-label-lg text-label-lg text-ink';
 $error = 'hidden font-label-md text-label-md text-error peer-aria-[invalid=true]:block';
 $term = 'font-label-md text-label-md text-on-surface-variant';
 $boxed = ($args['variant'] ?? '') === 'boxed';
+$sender = (int) ($form['sender'] ?? 0);
 ?>
 <div class="mh-collapse" id="request-panel" data-request-panel data-open="false" data-request-scroll="<?php echo esc_attr($args['scroll'] ?? 'band'); ?>" data-request-fresh="true">
 	<div class="mh-collapse__clip">
 		<div class="<?php echo esc_attr($args['sheet_class'] ?? 'mt-8 bg-surface-container-lowest p-6 text-ink sm:p-10'); ?>">
 
-			<form class="grid grid-cols-1 gap-5 md:grid-cols-2" id="request-form" data-request-form novalidate aria-labelledby="request-title">
+			<form class="grid grid-cols-1 gap-5 md:grid-cols-2" id="request-form" method="post" data-request-form novalidate aria-labelledby="request-title" <?php echo mh_form_attrs($sender); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+					data-error-send="<?php esc_attr_e('Your request could not be sent. Check your connection and try again.', 'media-hub'); ?>">
+					<?php mh_form_fields($sender); ?>
 				<div class="flex items-start justify-between gap-4 md:col-span-2">
 					<div>
 						<h3 class="font-headline-sm text-headline-sm text-ink" id="request-title"><?php echo esc_html($t('title')); ?></h3>
@@ -44,7 +51,7 @@ $boxed = ($args['variant'] ?? '') === 'boxed';
 
 				<label class="flex flex-col gap-1.5">
 					<span class="<?php echo esc_attr($label); ?>"><?php echo esc_html($t('label_name')); ?></span>
-					<input class="peer <?php echo esc_attr($field); ?>" id="request-name" name="name" type="text" autocomplete="organization" required aria-describedby="request-name-error">
+					<input class="peer <?php echo esc_attr($field); ?>" id="request-name" name="client_name" type="text" autocomplete="organization" required aria-describedby="request-name-error">
 					<span class="<?php echo esc_attr($error); ?>" id="request-name-error"><?php echo esc_html($t('error_name')); ?></span>
 				</label>
 
@@ -59,7 +66,7 @@ $boxed = ($args['variant'] ?? '') === 'boxed';
 
 				<label class="flex flex-col gap-1.5 md:col-span-2">
 					<span class="<?php echo esc_attr($label); ?>"><?php echo esc_html($t('label_type')); ?></span>
-					<select class="<?php echo esc_attr($field); ?>" id="request-type" name="type">
+					<select class="<?php echo esc_attr($field); ?>" id="request-type" name="request_type">
 						<?php foreach ($types as $type): ?>
 							<option value="<?php echo esc_attr($type['value']); ?>"><?php echo esc_html(mh_text($type['label'])); ?></option>
 						<?php endforeach; ?>
@@ -72,8 +79,8 @@ $boxed = ($args['variant'] ?? '') === 'boxed';
 				</label>
 
 				<div class="flex flex-wrap items-center justify-between gap-3 md:col-span-2">
-					<p class="font-label-md text-label-md text-on-surface-variant"><?php echo esc_html($t('note')); ?></p>
-					<button class="mh-spark inline-flex items-center gap-2 bg-primary-container px-6 py-3 font-label-lg text-label-lg text-on-primary duration-200 hover:bg-primary <?php echo $boxed ? 'transition active:scale-[0.98]' : 'transition-colors'; ?>" type="submit">
+					<p class="font-label-md text-label-md text-on-surface-variant data-[state=error]:text-error" data-form-status role="status"><?php echo esc_html($t('note')); ?></p>
+					<button class="mh-spark inline-flex items-center gap-2 bg-primary-container px-6 py-3 font-label-lg text-label-lg text-on-primary duration-200 hover:bg-primary aria-busy:cursor-progress aria-busy:opacity-70 <?php echo $boxed ? 'transition active:scale-[0.98]' : 'transition-colors'; ?>" type="submit">
 						<span><?php echo esc_html($t('submit_label')); ?></span>
 						<?php echo mh_bird(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 					</button>

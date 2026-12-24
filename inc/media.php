@@ -16,12 +16,13 @@ if (!defined('ABSPATH')) {
  *
  * $args: class (slot classes), img_class, lazy (poster loads lazily), priority (poster is part of the first screen),
  *        decorative (empty alt: a repeated copy), attrs (extra attributes on the slot, name => value; true = bare),
- *        tag (the slot's element: span for a slot set inside a line of text).
+ *        tag (the slot's element: span for a slot set inside a line of text), after (markup printed inside the slot,
+ *        after the poster: already safe).
  */
 function mh_reel($reel, array $args = []): void
 {
 	$reel = is_array($reel) ? $reel : [];
-	$args += ['class' => '', 'img_class' => 'size-full object-cover', 'lazy' => true, 'priority' => false, 'decorative' => false, 'attrs' => [], 'tag' => 'div'];
+	$args += ['class' => '', 'img_class' => 'size-full object-cover', 'lazy' => true, 'priority' => false, 'decorative' => false, 'attrs' => [], 'tag' => 'div', 'after' => ''];
 	$tag = $args['tag'] === 'span' ? 'span' : 'div';
 
 	$attrs = $args['attrs'];
@@ -45,7 +46,17 @@ function mh_reel($reel, array $args = []): void
 		'lazy' => $args['lazy'],
 		'priority' => $args['priority'],
 	]);
-	echo '</' . $tag . '>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	echo $args['after'] . '</' . $tag . '>'; // phpcs:ignore WordPress.Security.EscapeOutput
+}
+
+/**
+ * The button that opens a reel in the large viewer (template-parts/site/viewer.php): it covers the reel's frame and
+ * shows a small mark in the corner. Goes inside the reel slot (mh_reel()'s "after").
+ */
+function mh_zoom_button(): string
+{
+	return '<button class="mh-zoom" type="button" data-viewer-open aria-label="' . esc_attr__('Larger view', 'media-hub') . '"><span class="mh-zoom__chip" aria-hidden="true">'
+		. '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span></button>';
 }
 
 /**

@@ -1,0 +1,175 @@
+/* Band: goals — "start from your goal", on deep forest.
+   Six goals set large, as native <details> sharing one name: one open at a
+   time, no script. Under 1024px the open goal's products sit under it. From
+   1024px they sit in one light panel beside the list (the panel is placed
+   against .mh-goals, so whichever goal is open fills the same place). */
+.mh-goals__title {
+  line-height: 1.45;
+}
+.mh-goals {
+  --goal-line: rgb(255 255 255 / 0.18);
+  position: relative;
+  display: grid;
+}
+.mh-goal {
+  box-shadow: inset 0 1px 0 var(--goal-line);
+}
+.mh-goal:last-of-type {
+  box-shadow:
+    inset 0 1px 0 var(--goal-line),
+    inset 0 -1px 0 var(--goal-line);
+}
+.mh-goal > summary {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) 1.25rem;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 1rem 0.25rem;
+  cursor: pointer;
+  list-style: none;
+  opacity: 0.55;
+  transition: opacity 0.25s ease;
+}
+.mh-goal > summary::-webkit-details-marker {
+  display: none;
+}
+.mh-goal[open] > summary,
+.mh-goal > summary:hover,
+.mh-goal > summary:focus-visible {
+  opacity: 1;
+}
+.mh-goal__no {
+  color: var(--color-secondary-container);
+  font-family: var(--font-display-lg);
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.mh-goal__say {
+  font-family: var(--font-display-lg);
+  font-size: clamp(1.375rem, 2.6vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+/* A plus that turns into a cross while the goal is open. */
+.mh-goal__mark {
+  position: relative;
+  width: 1rem;
+  height: 1rem;
+  align-self: center;
+  justify-self: end;
+}
+.mh-goal__mark::before,
+.mh-goal__mark::after {
+  position: absolute;
+  top: calc(50% - 1px);
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: currentColor;
+  content: "";
+  transition: transform 0.3s ease;
+}
+.mh-goal__mark::after {
+  transform: rotate(90deg);
+}
+.mh-goal[open] .mh-goal__mark::before {
+  transform: rotate(45deg);
+}
+.mh-goal[open] .mh-goal__mark::after {
+  transform: rotate(135deg);
+}
+.mh-goal__picks {
+  display: grid;
+  margin: 0.25rem 0 1.5rem;
+  padding: 1.25rem 1.25rem 0.5rem;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+.mh-goal__lead {
+  margin-bottom: 0.25rem;
+  color: var(--color-secondary);
+  font-family: var(--font-label-lg);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.mh-goal__pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 1rem 0.5rem;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--color-ink) 12%, transparent);
+  background: linear-gradient(var(--color-mustard), var(--color-mustard)) no-repeat 100% 0 / 0% 100%;
+  transition: background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.mh-goal__pick:last-child {
+  box-shadow: none;
+}
+.mh-goal__pick:hover,
+.mh-goal__pick:focus-visible {
+  background-size: 100% 100%;
+}
+.mh-goal__name {
+  grid-column: 1 / -1;
+  font-family: var(--font-display-lg);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+.mh-goal__price {
+  color: var(--color-on-surface-variant);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.mh-goal__go {
+  justify-self: end;
+  font-size: 1.125rem;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.mh-goal__pick:hover .mh-goal__go,
+.mh-goal__pick:focus-visible .mh-goal__go {
+  transform: translateX(-0.375rem);
+}
+@media (min-width: 1024px) {
+  .mh-goals {
+    min-height: 26rem;
+  }
+  .mh-goal {
+    width: calc(58.333% - 1rem);
+  }
+  .mh-goal > summary {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    padding-block: 1.125rem;
+  }
+  /* The light panel beside the list says which goal is open. */
+  .mh-goal__mark {
+    display: none;
+  }
+  .mh-goal__picks {
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+    width: calc(41.667% - 1rem);
+    margin: 0;
+    padding: 2rem 2rem 1rem;
+  }
+  .mh-goal__name {
+    font-size: 1.5rem;
+  }
+}
+/* The products of a goal come in one after the other when it opens. */
+@keyframes mh-goal-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mh-goal[open] .mh-goal__pick {
+    animation: mh-goal-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--k, 0) * 70ms);
+  }
+}

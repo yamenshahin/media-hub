@@ -1,0 +1,72 @@
+/* Service page: what its bands share. */
+@layer components {
+  /* Blocks and rows rise in as they enter the screen. Scroll-driven and
+     CSS-only: a browser without it simply shows them in place. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .mh-tier,
+      .mh-item {
+        animation: mh-product-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 55%;
+      }
+      .mh-tier[data-tier="b"] {
+        animation-range: entry 8% entry 63%;
+      }
+      .mh-tier[data-tier="c"] {
+        animation-range: entry 16% entry 71%;
+      }
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .mh-reason,
+      .mh-faq__item,
+      .mh-related {
+        animation: mh-product-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 55%;
+      }
+    }
+  }
+}
+
+@keyframes mh-product-rise {
+  from {
+    opacity: 0;
+    translate: 0 2rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ==========================================================================
+   Line spacing of headlines set in Alexandria.
+   Measured on the font itself, in parts of the font size, bold: the deepest
+   tail (a final yeh) goes 0.585 below the line and the tallest plain letter
+   (alef with hamza) rises 1.08 above it. Two lines can therefore touch at any
+   line spacing under about 1.7, whenever a deep tail lands over a tall letter;
+   whether they do depends on the wording. With a vowel mark on a tall letter
+   the rise is 1.46, so headlines carry no vowel marks.
+   A service page's text changes with every service, so every headline in its
+   bands gets one spacing: 1.45 (1.7 read as too open; 1.4 left the hero's
+   lines 1px apart on desktop). It is not the fully safe 1.7, so a multi-line
+   headline is worth a look whenever its wording changes.
+   Outside the layers on purpose: the text utilities set their own line height.
+   ========================================================================== */
+[data-band="hero_offer"] h1,
+:is([data-band="samples"], [data-band="tiers"], [data-band="menu"], [data-band="reasons"], [data-band="faq"], [data-band="related"]) h2,
+[data-band="reasons"] h3,
+.mh-tier .pkg-name,
+.mh-item .pkg-name,
+.mh-faq__item summary span,
+.mh-related > span > span:first-child,
+/* The packages band of the home and landing pages: one line today, and safe if its wording ever takes two. */
+[data-band="packages"] h2,
+/* The closing heading under a service hero or the services index (the same band on the home page keeps its own 1.3). */
+[data-band="hero_offer"] ~ [data-band="consultation"] h2 {
+  line-height: 1.45;
+}

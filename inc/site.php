@@ -153,7 +153,65 @@ function mh_breadcrumb(string $class = ''): void
 	<?php
 }
 
-/** Top-level items of the menu assigned to a location: [['url' => , 'title' => , 'target' => ], …]. */
+/**
+ * The header a page wears: [] for the site header (the menu of pages), or a closed header of the page's own, as
+ * ['menu' => [[title, url]…], 'button' => link, 'footer_menu' => […]]: a landing page keeps the visitor on it, so its
+ * menu lists its own bands and its button goes to its own packages.
+ */
+function mh_closed_header(): array
+{
+	static $header = null;
+	if ($header === null) {
+		$header = [];
+		$fields = is_page() && function_exists('get_field') ? get_field('header', get_queried_object_id()) : null;
+		if (is_array($fields) && ($fields['kind'] ?? '') === 'closed') {
+			$links = static function ($rows): array {
+				$out = [];
+				foreach (is_array($rows) ? $rows : [] as $row) {
+					if (is_array($row) && !empty($row['title']) && !empty($row['url'])) {
+						$out[] = ['url' => mh_local_url($row['url']), 'title' => mh_text($row['title']), 'target' => '', 'current' => ''];
+					}
+				}
+
+				return $out;
+			};
+			$menu = $links($fields['menu'] ?? []);
+			$header = ['menu' => $menu, 'button' => $fields['button'] ?? null, 'footer_menu' => $links($fields['footer_menu'] ?? []) ?: $menu];
+		}
+	}
+
+	return $header;
+}
+
+/**
+ * The site header's button (Site facts). On the page it points to, it goes down that page instead: to the shelves
+ * band when the page has one, else to the band under the first.
+ */
+function mh_header_button()
+{
+	$button = mh_site('header_button');
+	if (!is_array($button) || empty($button['url']) || !is_singular()) {
+		return $button;
+	}
+	// Compared by path, so the button's address may be written with or without the site's own address.
+	$path = static fn($url): string => untrailingslashit((string) wp_parse_url((string) $url, PHP_URL_PATH));
+	$here = $path(get_permalink(get_queried_object_id()));
+	if ($here !== '' && $path(strtok($button['url'], '#')) === $here) {
+		$bands = mh_page_bands();
+		$target = mh_band_id('shelves') ?: ($bands[1]['id'] ?? '');
+		if ($target !== '') {
+			$button['url'] = '#' . $target;
+		}
+	}
+
+	return $button;
+}
+
+/**
+ * Top-level items of the menu assigned to a location: [['url' => , 'title' => , 'target' => , 'current' => ], …].
+ * current: 'page' for the page being shown, 'true' for the page a service page belongs under (the services page),
+ * '' otherwise. A link into a band of this page is marked by the script as that band is read.
+ */
 function mh_menu_items(string $location): array
 {
 	$locations = get_nav_menu_locations();
@@ -165,11 +223,19 @@ function mh_menu_items(string $location): array
 		return [];
 	}
 
+	$here = is_singular() ? (int) get_queried_object_id() : 0;
+	$services_page = is_singular('mh_service') ? (int) mh_site('services_page', 0) : 0;
 	$links = [];
 	foreach ($items as $item) {
-		if ((int) $item->menu_item_parent === 0) {
-			$links[] = ['url' => $item->url, 'title' => $item->title, 'target' => $item->target];
+		if ((int) $item->menu_item_parent !== 0) {
+			continue;
 		}
+		$current = '';
+		if ($item->type === 'post_type' && strpos((string) $item->url, '#') === false) {
+			$object = (int) $item->object_id;
+			$current = $object === $here ? 'page' : ($services_page && $object === $services_page ? 'true' : '');
+		}
+		$links[] = ['url' => $item->url, 'title' => $item->title, 'target' => $item->target, 'current' => $current];
 	}
 
 	return $links;

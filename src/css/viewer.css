@@ -1,0 +1,167 @@
+/* ==========================================================================
+   The large viewer and its open buttons (service pages).
+   .mh-zoom covers a reel's frame (the whole frame opens it) and shows a small
+   chip in the corner; .mh-viewer is the <dialog> the reel opens in: big over
+   the dimmed page, not the browser's full screen.
+   ========================================================================== */
+@layer components {
+  .mh-zoom {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    cursor: zoom-in;
+  }
+  /* The mark: always
+     there, on desktop and on phones, as a faint ghost; while the pointer is on
+     the frame (or the frame has keyboard focus) it firms up, more visible but
+     still see-through. Top right corner on every page direction, so `right`,
+     not `inset-inline`. Never a solid square. */
+  .mh-zoom__chip {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    background: color-mix(in srgb, var(--color-ink) 30%, transparent);
+    color: var(--color-canvas);
+    opacity: 0.5;
+    transition: opacity 0.25s ease, background-color 0.25s ease;
+  }
+  .mh-zoom__chip svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .mh-zoom:is(:hover, :focus-visible) .mh-zoom__chip {
+    background: color-mix(in srgb, var(--color-ink) 58%, transparent);
+    opacity: 1;
+  }
+  .mh-zoom:focus-visible {
+    outline: 2px solid var(--color-secondary-container);
+    outline-offset: -2px;
+  }
+
+  .mh-viewer {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    max-width: none;
+    height: 100svh;
+    max-height: none;
+    margin: 0;
+    padding: 4.5rem 1rem 1.5rem;
+    border: 0;
+    background: transparent;
+    color: var(--color-canvas);
+  }
+  .mh-viewer[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    justify-items: center;
+    align-items: center;
+    gap: 1rem;
+  }
+  .mh-viewer::backdrop {
+    background: color-mix(in srgb, var(--color-ink) 90%, transparent);
+  }
+  /* The stage is the free space; the reel fills it as far as its own shape
+     allows (--mh-ar, width over height, set by the script), so a small file is
+     enlarged too and no bars show beside or above it. */
+  .mh-viewer__stage {
+    container-type: size;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+  }
+  .mh-viewer__video {
+    display: block;
+    width: min(100cqw, 100cqh * var(--mh-ar, 0.75), 80rem);
+    height: auto;
+    aspect-ratio: var(--mh-ar, 0.75);
+    background: var(--color-ink);
+  }
+  .mh-viewer__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.25rem 1.25rem;
+    min-height: 1.75rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    text-align: center;
+  }
+  .mh-viewer__count {
+    opacity: 0.7;
+    font-variant-numeric: tabular-nums;
+  }
+  .mh-viewer__close,
+  .mh-viewer__nav {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-size: 1.5rem;
+    line-height: 1;
+    transition: background-color 0.2s ease;
+  }
+  .mh-viewer__close:hover,
+  .mh-viewer__nav:hover {
+    background: var(--color-secondary-container);
+  }
+  .mh-viewer__close:focus-visible,
+  .mh-viewer__nav:focus-visible {
+    outline: 2px solid var(--color-secondary-container);
+    outline-offset: 2px;
+  }
+  .mh-viewer__close {
+    top: 1rem;
+    inset-inline-end: 1rem;
+  }
+  .mh-viewer__nav {
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .mh-viewer__nav--prev {
+    inset-inline-start: 1rem;
+  }
+  .mh-viewer__nav--next {
+    inset-inline-end: 1rem;
+  }
+  .mh-viewer__nav[hidden] {
+    display: none;
+  }
+  /* Phones: the arrows move down beside the caption so they never cover the picture. */
+  @media (max-width: 767.98px) {
+    .mh-viewer {
+      padding-bottom: 5rem;
+    }
+    .mh-viewer__nav {
+      top: auto;
+      bottom: 1rem;
+      translate: none;
+    }
+  }
+  @media (min-width: 768px) {
+    .mh-viewer {
+      padding-inline: 5.5rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mh-viewer[open] .mh-viewer__video {
+      animation: mh-viewer-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  }
+}
+
+@keyframes mh-viewer-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}

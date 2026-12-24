@@ -8,9 +8,15 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-/** One case study (post type mh_case) as a plain array, or null. */
+/**
+ * One case study (post type mh_case) as a plain array, or null. A case that is already an array (a service's own
+ * case studies, inc/services.php) is returned as it is.
+ */
 function mh_case($id): ?array
 {
+	if (is_array($id)) {
+		return !empty($id['title']) ? $id + ['summary' => '', 'tagline' => '', 'result' => '', 'image' => 0, 'image_alt' => null] : null;
+	}
 	$post = $id ? get_post((int) $id) : null;
 	if (!$post || $post->post_type !== 'mh_case' || $post->post_status !== 'publish') {
 		return null;
@@ -23,6 +29,7 @@ function mh_case($id): ?array
 		'tagline' => (string) get_field('tagline', $post->ID),
 		'result' => (string) get_field('result', $post->ID),
 		'image' => (int) get_post_thumbnail_id($post),
+		'image_alt' => null, // the picture's own description
 	];
 }
 

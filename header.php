@@ -8,8 +8,11 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-$menu = mh_menu_items('primary');
-$button = mh_site('header_button');
+// Two headers: the site header (the menu of pages; its button sells), or a page's own closed header (a landing page).
+$closed = mh_closed_header();
+$menu = $closed ? $closed['menu'] : mh_menu_items('primary');
+$button = $closed ? $closed['button'] : mh_header_button();
+$drawer_link = 'mh-drawer-link flex items-center justify-between gap-4 py-3.5 text-ink transition-colors hover:text-primary-container aria-[current=location]:text-primary-container aria-[current=page]:text-primary-container aria-[current=true]:text-primary-container';
 ?>
 <!doctype html>
 <html <?php language_attributes(); ?>>
@@ -47,11 +50,11 @@ $button = mh_site('header_button');
 			<?php mh_logo(['class' => 'shrink-0 gap-2 sm:gap-3', 'ring' => 'size-15 sm:size-16', 'wordmark' => 'h-8 sm:h-11']); ?>
 
 			<?php if ($menu): ?>
-				<?php // Menu links that point into this page are marked current by the script as their band is read. ?>
+				<?php // aria-current marks the page you are on; a link into this page is marked by the script as its band is read. ?>
 				<nav class="hidden items-center gap-5 font-label-lg text-label-lg lg:flex xl:gap-8" id="primary-nav"
 					aria-label="<?php esc_attr_e('Main menu', 'media-hub'); ?>">
 					<?php foreach ($menu as $item): ?>
-						<a class="mh-nav-link mh-nav-link--calm" href="<?php echo esc_url($item['url']); ?>"><?php echo esc_html($item['title']); ?></a>
+						<a class="mh-nav-link mh-nav-link--calm" href="<?php echo esc_url($item['url']); ?>"<?php echo $item['current'] !== '' ? ' aria-current="' . esc_attr($item['current']) . '"' : ''; ?>><?php echo esc_html($item['title']); ?></a>
 					<?php endforeach; ?>
 				</nav>
 			<?php endif; ?>
@@ -87,8 +90,7 @@ $button = mh_site('header_button');
 			<div class="mh-drawer absolute inset-x-4 top-full bg-surface-container-lowest p-4 shadow-xl md:inset-x-8 lg:hidden" id="mobile-nav" data-open="false" inert>
 				<nav class="flex flex-col font-title-md text-title-md" aria-label="<?php esc_attr_e('Phone menu', 'media-hub'); ?>">
 					<?php foreach ($menu as $item): ?>
-						<a class="mh-drawer-link flex items-center justify-between gap-4 py-3.5 text-ink transition-colors hover:text-primary-container aria-[current=location]:text-primary-container"
-							href="<?php echo esc_url($item['url']); ?>"><span><?php echo esc_html($item['title']); ?></span><span aria-hidden="true"><?php echo esc_html(mh_arrow()); ?></span></a>
+						<a class="<?php echo esc_attr($drawer_link); ?>" href="<?php echo esc_url($item['url']); ?>"<?php echo $item['current'] !== '' ? ' aria-current="' . esc_attr($item['current']) . '"' : ''; ?>><span><?php echo esc_html($item['title']); ?></span><span aria-hidden="true"><?php echo esc_html(mh_arrow()); ?></span></a>
 					<?php endforeach; ?>
 				</nav>
 				<?php if (is_array($button) && !empty($button['title'])): ?>

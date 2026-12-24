@@ -9,6 +9,7 @@
  *   markup (Tailwind variants) or in src/css. This file does not add or remove styling classes.
  * - Wording, prices and rules live in the markup (data-* attributes and <template>),
  *   never in this file.
+ * - A form that sends posts to the address its markup names; this file knows no address.
  * - Only transform / opacity are animated. Scroll and pointer work is batched into
  *   requestAnimationFrame, and looping motion pauses while off screen.
  * - Everything honours `prefers-reduced-motion: reduce`.
@@ -357,9 +358,17 @@
   }
 
   /* ------------------------------------------------------------------ *
-   * Cart: client-side state, header badge and the mini-cart sheet.
-   * Starts from every package block that carries data-in-cart.
-   * Returns { add(item, qty), describe(card) } for the package cards.
+   * Cart: header badge and the mini-cart sheet.
+   * Kept in the browser between pages (localStorage), so what was added on one
+   * service page is still there on the next; a first visit starts from every
+   * package block that carries data-in-cart.
+   * With a shop behind it (data-cart-api on the sheet: the address of the
+   * shop's own cart) the lines live there: they are read on arrival, every
+   * change is sent to it, one after the other, and what the shop answers is
+   * what the cart shows. The browser's copy is then only what is painted while
+   * waiting. A block is added by its product (data-product-id).
+   * Returns { add(item, qty), describe(card), onChange(listener), lines(),
+   * totals(), bundle } for the package blocks, the order bar and the checkout.
    * ------------------------------------------------------------------ */
   function initCart() {
     const countEl = document.getElementById('cart-count');
@@ -384,24 +393,63 @@
     const bundleMin = Number(panel && panel.dataset.bundleMin) || 0;
     const bundleRate = (Number(panel && panel.dataset.bundleRate) || 0) / 100;
 
+    /* The shop's cart address ('' = the cart lives in the browser only). */
+    const api = (panel && panel.dataset.cartApi) || '';
+
     const describe = (card) => ({
-      id: card.dataset.pkgId,
+      id: api ? card.dataset.productId || '' : card.dataset.pkgId,
       name: (card.querySelector('.pkg-name') || card).textContent.trim(),
       unit: Number(card.dataset.unitPrice) || 0,
     });
 
     /* [{ id, name, unit, qty }] */
     const lines = [];
-    document.querySelectorAll('.pkg-card[data-in-cart]').forEach((card) => {
-      const qty = parseInt(card.dataset.inCart, 10) || 0;
-      if (qty > 0) lines.push(Object.assign(describe(card), { qty }));
-    });
+    /* Called with the totals after every change (the order bar of a service page). */
+    const listeners = [];
+
+    /* The cart is kept between pages, as a shop's cart is. Saved in the browser
+     * only; a browser that refuses storage keeps the cart for the page it is on. */
+    const CART_KEY = 'mh-cart';
+    function load() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CART_KEY) || 'null');
+        if (!Array.isArray(saved)) return null;
+        return saved.filter((line) => line && line.id && line.name && Number(line.qty) > 0);
+      } catch (error) {
+        return null;
+      }
+    }
+    function save() {
+      try {
+        localStorage.setItem(CART_KEY, JSON.stringify(lines));
+      } catch (error) {
+        /* Storage refused: the cart still works on this page. */
+      }
+    }
+
+    const take = (stored) => {
+      lines.length = 0;
+      stored.forEach((line) => lines.push({ id: String(line.id), name: String(line.name), unit: Number(line.unit) || 0, qty: Math.floor(Number(line.qty)) }));
+    };
+
+    const saved = load();
+    if (saved) {
+      take(saved);
+    } else {
+      document.querySelectorAll('.pkg-card[data-in-cart]').forEach((card) => {
+        const qty = parseInt(card.dataset.inCart, 10) || 0;
+        if (qty > 0) lines.push(Object.assign(describe(card), { qty }));
+      });
+    }
+
+    /* settled: false while a shop's cart has not answered yet (the lines shown are the browser's copy). */
+    let settled = !api;
 
     function totals() {
       const qty = lines.reduce((sum, line) => sum + line.qty, 0);
       const subtotal = lines.reduce((sum, line) => sum + line.unit * line.qty, 0);
       const discount = bundleMin && qty >= bundleMin ? Math.round(subtotal * bundleRate) : 0;
-      return { qty, subtotal, discount, total: subtotal - discount };
+      return { qty, subtotal, discount, total: subtotal - discount, settled };
     }
 
     const setTotal = hasSheet ? createOdometer(totalEl) : null;
@@ -432,6 +480,8 @@
       countEl.textContent = String(sum.qty);
       countEl.hidden = sum.qty === 0;
       if (hideEmpty) syncToggle(sum.qty);
+      save();
+      listeners.forEach((listener) => listener(sum));
       if (!hasSheet) return;
 
       list.textContent = '';
@@ -470,10 +520,79 @@
       );
     }
 
+    /* ---- The shop's cart ---- */
+    let nonce = '';
+    let waiting = 0; // calls sent or queued and not yet answered
+    let queue = Promise.resolve();
+    const keys = {}; // product → the shop's key for its line
+
+    function fromShop(cart) {
+      const scale = Math.pow(10, Number(cart.totals && cart.totals.currency_minor_unit) || 0);
+      (cart.items || []).forEach((item) => {
+        keys[String(item.id)] = item.key;
+      });
+      // An answer that is already out of date (more changes are on their way) only teaches the keys.
+      if (waiting > 0) return;
+      lines.length = 0;
+      (cart.items || []).forEach((item) => {
+        const own = item.extensions && item.extensions['media-hub'];
+        lines.push({
+          id: String(item.id),
+          name: (own && own.name) || item.name,
+          unit: Number(item.prices && item.prices.price) / scale,
+          qty: Number(item.quantity) || 0,
+        });
+      });
+      settled = true;
+      render();
+    }
+
+    /* One call to the shop's cart. `body` may be a function, read when its turn comes; a body that
+     * comes out empty means there is nothing left to send. No body: read the cart. */
+    function shop(path, body) {
+      if (!api) return queue;
+      waiting += 1;
+      queue = queue
+        .then(() => {
+          const data = typeof body === 'function' ? body() : body;
+          if (body && !data) return null;
+          return fetch(api + path, {
+            method: data ? 'POST' : 'GET',
+            credentials: 'same-origin',
+            headers: data ? { 'Content-Type': 'application/json', Nonce: nonce } : {},
+            body: data ? JSON.stringify(data) : undefined,
+          });
+        })
+        .then((response) => {
+          if (!response) return null;
+          nonce = response.headers.get('Nonce') || nonce;
+          return response.json().then((cart) => ({ ok: response.ok, cart }));
+        })
+        .catch(() => null)
+        .then((result) => {
+          waiting -= 1;
+          if (result && result.ok && result.cart && Array.isArray(result.cart.items)) fromShop(result.cart);
+          // A change the shop refused: show what it really holds.
+          else if (path && waiting === 0) shop('');
+        });
+      return queue;
+    }
+
     if (hasSheet) {
       sheet = createDisclosure(toggle, panel);
       if (closeBtn) closeBtn.addEventListener('click', () => sheet.set(false, true));
-      if (checkout) checkout.addEventListener('click', () => sheet.set(false));
+      if (checkout) {
+        checkout.addEventListener('click', (event) => {
+          sheet.set(false);
+          // Leave for the shop's checkout only once the shop has every change.
+          if (api && waiting > 0) {
+            event.preventDefault();
+            queue.then(() => {
+              window.location.href = checkout.href;
+            });
+          }
+        });
+      }
 
       // + / − / remove on any line (the list is re-rendered after each change).
       list.addEventListener('click', (event) => {
@@ -483,10 +602,19 @@
         const index = lines.findIndex((line) => line.id === item.dataset.lineId);
         if (index < 0) return;
         const action = button.dataset.action;
+        const id = lines[index].id;
         if (action === 'inc') lines[index].qty += 1;
         else if (action === 'dec') lines[index].qty = Math.max(1, lines[index].qty - 1);
         else if (action === 'remove') lines.splice(index, 1);
         render();
+        if (action === 'remove') {
+          shop('/remove-item', () => (keys[id] ? { key: keys[id] } : null));
+        } else {
+          shop('/update-item', () => {
+            const line = lines.find((entry) => entry.id === id);
+            return line && keys[id] ? { key: keys[id], quantity: line.qty } : null;
+          });
+        }
         // The last item is gone and the cart button with it: nothing left to focus here.
         if (hideEmpty && toggle.hidden) return;
         // Re-rendering replaced the pressed button; hand focus to its successor.
@@ -496,15 +624,45 @@
     }
 
     render();
+    if (api) shop('');
+
+    // Another tab of the site changed the cart: follow it, so two open pages never
+    // hold two different carts (the later one to save would drop the other's lines).
+    window.addEventListener('storage', (event) => {
+      if (event.key !== CART_KEY) return;
+      take(load() || []);
+      render();
+    });
 
     return {
       describe,
+      /* The bundle rule, for a row that shows its own price for a number of units. */
+      bundle: { min: bundleMin, rate: bundleRate },
+      /* Follow the cart: called once now and again after every change. */
+      onChange(listener) {
+        listeners.push(listener);
+        listener(totals());
+      },
+      /* Returns false for a block that cannot be added (with a shop: one that has no product). */
       add(item, qty) {
+        if (!item.id) return false;
         const existing = lines.find((line) => line.id === item.id);
         if (existing) existing.qty += qty;
         else lines.push(Object.assign({}, item, { qty }));
         render();
         popBadge();
+        shop('/add-item', { id: Number(item.id), quantity: qty });
+        return true;
+      },
+      /* A copy of the lines, and the totals, for the checkout band. */
+      lines() {
+        return lines.map((line) => Object.assign({}, line));
+      },
+      totals,
+      /* Empty the cart: the order was sent. */
+      clear() {
+        lines.length = 0;
+        render();
       },
       /*
        * Plain-text cart summary for the quick-request form. The wording comes
@@ -525,13 +683,47 @@
 
   /* ------------------------------------------------------------------ *
    * Package blocks (.pkg-card, wherever they are on the page): the button adds
-   * one unit to the cart and shows its "added" wording for a moment.
+   * to the cart and shows its "added" wording for a moment. A block with a
+   * counter (.qty-minus / .qty-val / .qty-plus, the rows of a service's menu)
+   * adds that many units, and its price (.pkg-price) follows the counter and
+   * takes the cart's bundle discount from the unit count that earns it; a
+   * block without one adds one unit.
    * ------------------------------------------------------------------ */
   function initPackageCards(cart) {
     const cards = Array.from(document.querySelectorAll('.pkg-card'));
     if (!cards.length) return;
+    const bundle = (cart && cart.bundle) || { min: 0, rate: 0 };
 
     cards.forEach((card) => {
+      const unit = Number(card.dataset.unitPrice) || 0;
+      const minus = card.querySelector('.qty-minus');
+      const plus = card.querySelector('.qty-plus');
+      const valEl = card.querySelector('.qty-val');
+      const priceEl = card.querySelector('.pkg-price');
+      const wasEl = card.querySelector('.pkg-price-was');
+      const wasValue = card.querySelector('.pkg-price-was__value');
+      const qty = () => (valEl ? parseInt(valEl.textContent, 10) || 1 : 1);
+
+      if (minus && plus && valEl) {
+        const setPrice = priceEl && unit ? createOdometer(priceEl) : null;
+        const setQty = (next) => {
+          const value = Math.max(1, next);
+          valEl.textContent = String(value);
+          if (!setPrice) return;
+
+          const full = unit * value;
+          const bundled = bundle.min > 0 && value >= bundle.min;
+          setPrice(formatSar(bundled ? full * (1 - bundle.rate) : full));
+          if (wasEl && wasValue) {
+            if (bundled) wasValue.textContent = formatSar(full);
+            wasEl.dataset.active = String(bundled);
+            wasEl.setAttribute('aria-hidden', String(!bundled));
+          }
+        };
+        plus.addEventListener('click', () => setQty(qty() + 1));
+        minus.addEventListener('click', () => setQty(qty() - 1));
+      }
+
       const addBtn = card.querySelector('.add-to-cart');
       if (!addBtn || !cart) return;
 
@@ -541,7 +733,7 @@
       const addedLabel = addBtn.dataset.addedLabel || idleLabel;
       let resetTimer;
       addBtn.addEventListener('click', () => {
-        cart.add(cart.describe(card), 1);
+        if (cart.add(cart.describe(card), qty()) === false) return;
         addBtn.dataset.state = 'added';
         labelEl.textContent = addedLabel;
         clearTimeout(resetTimer);
@@ -634,6 +826,472 @@
         if (event.pointerType !== 'mouse') cards.forEach((other) => setAwake(other, other === card));
       });
     });
+  }
+
+  /* Band: shelves — the bar of groups pinned under the header ([data-groupbar]).
+   * It marks the group being read with aria-current="location" and, where the
+   * bar scrolls sideways (phones), brings that group's name into the middle.
+   * The bar is plain links without this: it only loses the mark. */
+  function initGroupBar(band) {
+    const bar = band.querySelector('[data-groupbar]');
+    if (!bar || !('IntersectionObserver' in window)) return;
+    const links = Array.from(bar.querySelectorAll('a[href^="#"]'));
+    const sections = links.map((link) => document.getElementById(link.getAttribute('href').slice(1))).filter(Boolean);
+    if (!sections.length) return;
+    const track = bar.querySelector('[data-groupbar-track]') || bar;
+
+    const onScreen = new Set();
+    let current = '';
+    function mark() {
+      // The last group crossing the reading line wins.
+      let activeId = '';
+      sections.forEach((section) => {
+        if (onScreen.has(section)) activeId = section.id;
+      });
+      if (activeId === current) return;
+      current = activeId;
+      links.forEach((link) => {
+        if (activeId && link.getAttribute('href') === '#' + activeId) {
+          link.setAttribute('aria-current', 'location');
+          if (track.scrollWidth > track.clientWidth) {
+            const left = link.offsetLeft - (track.clientWidth - link.offsetWidth) / 2;
+            track.scrollTo({ left, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+          }
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+    }
+
+    // A thin band a little above mid-viewport acts as the reading line, as in the header's spy.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) onScreen.add(entry.target);
+          else onScreen.delete(entry.target);
+        });
+        mark();
+      },
+      { rootMargin: '-40% 0px -59% 0px' }
+    );
+    sections.forEach((section) => observer.observe(section));
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Rails moved by arrows. A [data-rail-controls="<rail id>"] block holds a
+   * [data-rail-prev] and a [data-rail-next] button; each scrolls that rail
+   * (an element that scrolls sideways) by most of its width, and is disabled
+   * at the end it cannot go past. This is the way to move a rail with a
+   * mouse; a finger swipes it and the keyboard's arrows move it once it has
+   * focus. "Next" follows the page's direction: leftwards on this
+   * right-to-left site.
+   * ------------------------------------------------------------------ */
+  function initRails() {
+    document.querySelectorAll('[data-rail-controls]').forEach((controls) => {
+      const rail = document.getElementById(controls.dataset.railControls);
+      const prev = controls.querySelector('[data-rail-prev]');
+      const next = controls.querySelector('[data-rail-next]');
+      if (!rail || !prev || !next) return;
+
+      const forward = getComputedStyle(rail).direction === 'rtl' ? -1 : 1;
+      const track = rail.firstElementChild;
+      const originals = track ? Array.from(track.children) : [];
+      // data-rail-loop: the rail has no ends. Its items are copied once before
+      // and once after, and the view is quietly put back into the middle copy
+      // whenever it comes to rest in an outer one.
+      const loop = rail.hasAttribute('data-rail-loop') && originals.length > 1;
+
+      // An item's span along the reading direction, from the rail's starting edge.
+      const place = (item) => {
+        const box = rail.getBoundingClientRect();
+        const r = item.getBoundingClientRect();
+        const from = forward < 0 ? box.right - r.right : r.left - box.left;
+        return { from, to: from + r.width };
+      };
+
+      // Where a stepped-to item comes to rest. An endless rail leaves room at
+      // its starting edge for a strip of the item before, so it reads as one
+      // continuous band of film.
+      const rest = () => {
+        const pad = parseFloat(getComputedStyle(rail).scrollPaddingInlineStart) || 0;
+        if (!loop) return pad;
+        const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+        return Math.max(pad, 48 + gap);
+      };
+
+      const sync = () => {
+        if (loop) {
+          prev.disabled = false;
+          next.disabled = false;
+          return;
+        }
+        const max = rail.scrollWidth - rail.clientWidth;
+        const done = Math.abs(rail.scrollLeft);
+        prev.disabled = done < 2;
+        next.disabled = max - done < 2;
+      };
+
+      let settleLoop = null;
+      let lastStep = 0;
+
+      // One step brings the next item that is cut off to the rail's starting
+      // edge, so every item is shown whole at some stop (a fixed distance
+      // skipped over the wide ones). Positions are measured along the reading
+      // direction, from the rail's starting edge.
+      const step = (direction) => {
+        // An endless rail is put back into its middle copy before the step
+        // starts, never while one is running (see the loop block below).
+        if (settleLoop) settleLoop();
+        lastStep = performance.now();
+        const items = track ? Array.from(track.children) : [];
+        const pad = rest();
+        let target = null;
+        if (direction > 0) {
+          target = items.map(place).find((p) => p.to > rail.clientWidth + 1 && p.from > pad + 1);
+        } else {
+          target = items.map(place).reverse().find((p) => p.from < pad - 1);
+        }
+        const distance = target
+          ? target.from - pad
+          : direction * Math.max(240, rail.clientWidth * 0.8);
+        rail.scrollBy({
+          left: forward * distance,
+          behavior: reduceMotion.matches ? 'auto' : 'smooth',
+        });
+      };
+
+      prev.addEventListener('click', () => step(-1));
+      next.addEventListener('click', () => step(1));
+      rail.addEventListener('scroll', sync, { passive: true });
+      if ('ResizeObserver' in window) new ResizeObserver(sync).observe(rail);
+      sync();
+
+      if (loop) {
+        // Copies are for the eye and the pointer only: hidden from assistive
+        // technology, out of the tab order, and marked so the viewer treats a
+        // copy as the item it was copied from.
+        const copy = () =>
+          originals.map((item, i) => {
+            const c = item.cloneNode(true);
+            c.setAttribute('aria-hidden', 'true');
+            c.dataset.railClone = String(i);
+            c.querySelectorAll('[data-video-src]').forEach((slot) => {
+              slot.dataset.viewerClone = 'true';
+            });
+            c.querySelectorAll('button, a, [tabindex]').forEach((el) => el.setAttribute('tabindex', '-1'));
+            return c;
+          });
+        track.prepend(...copy());
+        track.append(...copy());
+
+        const firstOfLastCopy = track.children[originals.length * 2];
+        const span = () => Math.abs(place(firstOfLastCopy).from - place(originals[0]).from);
+        const jump = (distance) => rail.scrollBy({ left: forward * distance, behavior: 'instant' });
+
+        // The view always rests inside the middle copy, so there is a full set
+        // of items to move through in either direction.
+        const settle = () => {
+          const width = span();
+          if (!width) return;
+          const gone = rest() - place(originals[0]).from;
+          if (gone >= width) jump(-width);
+          else if (gone < 0) jump(width);
+        };
+
+        jump(place(originals[0]).from - rest());
+
+        // When the view is put back matters: an instant jump made while an
+        // arrow's smooth step is running cancels that step, and the click
+        // seems to do nothing (a late "scroll finished" signal from the step
+        // before can do exactly that).
+        // So: every arrow step settles first, synchronously (settleLoop), and
+        // a swipe is settled only once the rail has been still for a moment
+        // and no arrow step has just started.
+        settleLoop = settle;
+        let timer;
+        rail.addEventListener(
+          'scroll',
+          () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+              if (performance.now() - lastStep > 900) settle();
+            }, 200);
+          },
+          { passive: true }
+        );
+        if ('ResizeObserver' in window) {
+          new ResizeObserver(() => {
+            if (performance.now() - lastStep > 900) settle();
+          }).observe(rail);
+        }
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Large viewer (dialog[data-viewer], a native <dialog>; service pages).
+   * A [data-viewer-open] button inside a reel slot ([data-video-src]) opens
+   * that reel big over the dimmed page, with the browser's own controls. It
+   * starts muted, so it may play at once. Slots that share data-viewer-group
+   * are walked with the next / previous buttons and the arrow keys; a slot
+   * with no group opens alone. The caption is data-viewer-caption, or the
+   * figure's own caption. Esc, the close button and a click on the dimmed
+   * page all close it, and closing lets the file go.
+   * ------------------------------------------------------------------ */
+  function initMediaViewer() {
+    const dialog = document.querySelector('dialog[data-viewer]');
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+
+    const video = dialog.querySelector('video');
+    const captionEl = dialog.querySelector('[data-viewer-caption]');
+    const countEl = dialog.querySelector('[data-viewer-count]');
+    const prev = dialog.querySelector('[data-viewer-prev]');
+    const next = dialog.querySelector('[data-viewer-next]');
+    const close = dialog.querySelector('[data-viewer-close]');
+    if (!video) return;
+
+    let group = [];
+    let index = 0;
+
+    function show(target) {
+      index = (target + group.length) % group.length;
+      const slot = group[index];
+      const figure = slot.closest('figure');
+      const ownCaption = figure && figure.querySelector('figcaption');
+      const caption = slot.dataset.viewerCaption || (ownCaption ? ownCaption.textContent.trim() : '');
+      const poster = slot.querySelector('img');
+      const many = group.length > 1;
+
+      // The reel's shape (width over height) sizes it in the stage: from the
+      // poster at once, then from the file itself when its size is known.
+      if (poster && poster.naturalWidth && poster.naturalHeight) {
+        video.style.setProperty('--mh-ar', String(poster.naturalWidth / poster.naturalHeight));
+      }
+      video.poster = poster ? poster.currentSrc || poster.src : '';
+      video.src = slot.dataset.videoSrc;
+      video.muted = true;
+      const playing = video.play();
+      if (playing && typeof playing.catch === 'function') playing.catch(() => {});
+
+      if (captionEl) {
+        captionEl.textContent = caption;
+        captionEl.hidden = !caption;
+      }
+      if (prev) prev.hidden = !many;
+      if (next) next.hidden = !many;
+      if (countEl) {
+        countEl.hidden = !many;
+        countEl.textContent = many ? index + 1 + ' / ' + group.length : '';
+      }
+    }
+
+    document.addEventListener('click', (event) => {
+      const opener = event.target.closest('[data-viewer-open]');
+      const slot = opener && opener.closest('[data-video-src]');
+      if (!slot) return;
+      const name = slot.dataset.viewerGroup;
+      group = name
+        ? Array.from(
+            document.querySelectorAll('[data-video-src][data-viewer-group="' + name + '"]:not([data-viewer-clone])')
+          )
+        : [slot];
+      // A copy made for an endless rail stands for the item it was copied from.
+      const copyOf = slot.dataset.viewerClone ? slot.closest('[data-rail-clone]') : null;
+      const at = copyOf ? Number(copyOf.dataset.railClone) : group.indexOf(slot);
+      dialog.showModal();
+      show(Math.max(0, at));
+    });
+
+    if (prev) prev.addEventListener('click', () => show(index - 1));
+    if (next) next.addEventListener('click', () => show(index + 1));
+    if (close) close.addEventListener('click', () => dialog.close());
+
+    // A click that lands on the dialog itself is a click on the dimmed page.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    // Right-to-left page: the left arrow goes on, the right arrow goes back.
+    dialog.addEventListener('keydown', (event) => {
+      if (group.length < 2) return;
+      if (event.key === 'ArrowLeft') show(index + 1);
+      else if (event.key === 'ArrowRight') show(index - 1);
+    });
+
+    video.addEventListener('loadedmetadata', () => {
+      if (video.videoWidth && video.videoHeight) {
+        video.style.setProperty('--mh-ar', String(video.videoWidth / video.videoHeight));
+      }
+    });
+
+    dialog.addEventListener('close', () => {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Order bar ([data-order-bar], service pages), fixed to the bottom edge.
+   * It only mirrors the cart: data-state="empty|filled", the number of
+   * units and the running total. It comes in once the element whose ID is in
+   * data-after (the hero band) has left the screen, and its review button
+   * opens the header's cart sheet.
+   * ------------------------------------------------------------------ */
+  function initOrderBar(cart) {
+    const bar = document.querySelector('[data-order-bar]');
+    if (!bar) return;
+
+    const hero = bar.dataset.after ? document.getElementById(bar.dataset.after) : null;
+    if (hero && 'IntersectionObserver' in window) {
+      // The sticky header covers the top strip of the screen: a hero that is
+      // only still "on screen" behind it counts as gone.
+      const header = document.getElementById('site-header');
+      const covered = header ? header.offsetHeight + 8 : 0;
+      new IntersectionObserver(
+        (entries) => {
+          bar.dataset.visible = String(!entries[0].isIntersecting);
+        },
+        { rootMargin: '-' + covered + 'px 0px 0px 0px' }
+      ).observe(hero);
+    } else {
+      bar.dataset.visible = 'true';
+    }
+
+    if (!cart) return;
+
+    const countEl = bar.querySelector('[data-order-count]');
+    const totalEl = bar.querySelector('[data-order-total]');
+    const noteEl = bar.querySelector('[data-order-note]');
+    const review = bar.querySelector('[data-order-review]');
+    const setTotal = totalEl ? createOdometer(totalEl) : null;
+
+    cart.onChange((sum) => {
+      bar.dataset.state = sum.qty > 0 ? 'filled' : 'empty';
+      if (countEl) countEl.textContent = String(sum.qty);
+      if (setTotal) setTotal(formatSar(sum.total));
+      if (noteEl) noteEl.hidden = sum.discount === 0;
+    });
+
+    if (review) {
+      review.addEventListener('click', () => {
+        const toggle = document.getElementById('cart-btn');
+        if (toggle && !toggle.hidden) toggle.click();
+      });
+    }
+
+    // "Complete the order" is the order sheet's own checkout link, pressed from
+    // here: it writes the order into the request form and goes to it.
+    const checkout = bar.querySelector('[data-order-checkout]');
+    if (checkout) {
+      checkout.addEventListener('click', () => {
+        const link = document.getElementById('mini-cart-checkout');
+        if (link) link.click();
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Forms that send. A theme form names where it posts (data-send) and
+   * where its token comes from (data-token-url); the fields the receiving
+   * form needs are already in it (inc/forms.php). createSender(form) returns
+   * { send(extra) }: it posts the form's fields plus `extra`, and resolves
+   * with { ok, status, message, invalid: [field names] }, or with null while
+   * an earlier send is still running.
+   * The token is fetched the first time the form is touched, and a form sent
+   * sooner than a person could fill it in is held back until the token is
+   * old enough. While sending, the submit button is aria-busy. A failure is
+   * written into the form's [data-form-status] line (data-state="error"):
+   * the receiving form's own message, or the form's data-error-send.
+   * ------------------------------------------------------------------ */
+  function createSender(form) {
+    const endpoint = form.dataset.send || '';
+    const tokenUrl = form.dataset.tokenUrl || '';
+    const tokenEl = form.elements.namedItem('mh_form_token');
+    const statusEl = form.querySelector('[data-form-status]');
+    const button = form.querySelector('[type="submit"]');
+    const idleStatus = statusEl ? statusEl.textContent : '';
+    const MIN_AGE = 3400; // ms a token must be old before the form is posted
+    let tokenAt = 0;
+    let tokenRequest = null;
+    let busy = false;
+
+    function fetchToken() {
+      if (!tokenUrl || !tokenEl) return Promise.resolve();
+      if (!tokenRequest) {
+        tokenRequest = fetch(tokenUrl, { credentials: 'omit', cache: 'no-store' })
+          .then((response) => response.json())
+          .then((data) => {
+            tokenEl.value = (data && data.token) || '';
+            tokenAt = Date.now();
+          })
+          .catch(() => {
+            tokenRequest = null;
+          });
+      }
+      return tokenRequest;
+    }
+    form.addEventListener('focusin', fetchToken, { once: true });
+    form.addEventListener('pointerdown', fetchToken, { once: true });
+
+    function setStatus(text, isError) {
+      if (!statusEl) return;
+      statusEl.textContent = text;
+      if (isError) statusEl.dataset.state = 'error';
+      else delete statusEl.dataset.state;
+    }
+
+    function setBusy(state) {
+      busy = state;
+      if (!button) return;
+      if (state) button.setAttribute('aria-busy', 'true');
+      else button.removeAttribute('aria-busy');
+    }
+
+    function send(extra) {
+      if (busy) return Promise.resolve(null);
+      setBusy(true);
+      setStatus(idleStatus, false);
+      return Promise.resolve(fetchToken())
+        .then(() => new Promise((resolve) => setTimeout(resolve, Math.max(0, MIN_AGE - (Date.now() - tokenAt)))))
+        .then(() => {
+          if (!endpoint) throw new Error('This form has no receiving form.');
+          const data = new FormData(form);
+          Object.keys(extra || {}).forEach((key) => data.set(key, extra[key]));
+          return fetch(endpoint, { method: 'POST', body: data, credentials: 'omit', headers: { Accept: 'application/json' } });
+        })
+        .then((response) => response.json())
+        .then((result) => ({
+          ok: Boolean(result) && result.status === 'mail_sent',
+          status: (result && result.status) || 'error',
+          message: (result && result.message) || '',
+          invalid: ((result && result.invalid_fields) || []).map((field) => field.field),
+        }))
+        .catch(() => ({ ok: false, status: 'error', message: '', invalid: [] }))
+        .then((outcome) => {
+          setBusy(false);
+          if (!outcome.ok) setStatus(outcome.message || form.dataset.errorSend || '', true);
+          // The next send needs a fresh token: this one has been used.
+          tokenRequest = null;
+          return outcome;
+        });
+    }
+
+    return { send, fetchToken };
+  }
+
+  /* Marks the fields a receiving form refused (aria-invalid) and returns the first. */
+  function markInvalid(form, names) {
+    let first = null;
+    names.forEach((name) => {
+      const found = form.elements.namedItem(name) || form.elements.namedItem(name + '[]');
+      const fields = found && typeof found.length === 'number' && !found.tagName ? Array.from(found) : found ? [found] : [];
+      fields.forEach((field) => {
+        field.setAttribute('aria-invalid', 'true');
+        if (!first) first = field;
+      });
+    });
+    return first;
   }
 
   /* ------------------------------------------------------------------ *
@@ -803,8 +1461,10 @@
    * Quick-request sheet ([data-request-panel], one per page, inside its band).
    * Opens from the band's own button and from every link to the band; such a
    * link can prefill it with data-request-type / data-request-note (the mini-cart
-   * checkout sends the cart summary). Submitting validates on the client and
-   * swaps the form for a confirmation card. Nothing leaves the browser yet.
+   * checkout sends the cart summary). Submitting validates on the client,
+   * posts the request to its receiving form (createSender) and, once that has
+   * kept it and sent the notification, swaps the form for the confirmation
+   * card. The request's reference is made here and sent with it.
    * ------------------------------------------------------------------ */
   function initRequestForm(cart) {
     const panel = document.querySelector('[data-request-panel]');
@@ -816,9 +1476,9 @@
     const confirmCard = panel.querySelector('[data-request-confirm]');
     if (!openBtn || !form || !confirmCard) return;
 
-    const nameEl = form.elements.namedItem('name');
+    const nameEl = form.elements.namedItem('client_name');
     const mobileEl = form.elements.namedItem('mobile');
-    const typeEl = form.elements.namedItem('type');
+    const typeEl = form.elements.namedItem('request_type');
     const summaryEl = form.elements.namedItem('summary');
     const closeBtn = panel.querySelector('[data-request-close]');
     const resetBtn = panel.querySelector('[data-request-reset]');
@@ -828,6 +1488,7 @@
     // The accepted mobile format is declared on the field (pattern attribute).
     const mobilePattern = mobileEl.pattern ? new RegExp('^(?:' + mobileEl.pattern + ')$') : null;
     const isOpen = () => panel.dataset.open === 'true';
+    const sender = createSender(form);
 
     // Links to the band open the sheet, and the hand-off scrolls to where the panel
     // says (data-request-scroll): the band itself, or "panel", the sheet, for a band
@@ -870,6 +1531,7 @@
         autoNote = '';
       }
       setOpen(true);
+      sender.fetchToken();
       // Let the page finish its own scroll to the band before moving focus.
       setTimeout(() => nameEl.focus({ preventScroll: true }), 350);
     }
@@ -948,15 +1610,29 @@
       };
       const summary = summaryEl.value.trim();
       const summaryOut = out('summary');
-      set('ref', 'REQ-' + Date.now().toString(36).toUpperCase().slice(-6));
-      set('name', name);
-      set('mobile', mobile);
-      set('type', typeEl.options[typeEl.selectedIndex].textContent);
-      set('summary', summary || (summaryOut ? summaryOut.dataset.empty || '' : ''));
+      const reference = 'REQ-' + Date.now().toString(36).toUpperCase().slice(-6);
+      const typeLabel = typeEl.options[typeEl.selectedIndex].textContent;
+      const isOrder = typeEl.value === 'cart';
 
-      form.hidden = true;
-      confirmCard.hidden = false;
-      if (confirmTitle) confirmTitle.focus({ preventScroll: true });
+      sender.send({ mobile, request_type_label: typeLabel, reference }).then((outcome) => {
+        if (!outcome) return;
+        if (!outcome.ok) {
+          const refused = markInvalid(form, outcome.invalid);
+          if (refused) refused.focus();
+          return;
+        }
+        set('ref', reference);
+        set('name', name);
+        set('mobile', mobile);
+        set('type', typeLabel);
+        set('summary', summary || (summaryOut ? summaryOut.dataset.empty || '' : ''));
+
+        form.hidden = true;
+        confirmCard.hidden = false;
+        if (confirmTitle) confirmTitle.focus({ preventScroll: true });
+        // The cart was sent as this order: it starts empty again.
+        if (isOrder && cart) cart.clear();
+      });
     });
 
     if (resetBtn) {
@@ -1944,21 +2620,216 @@
   }
 
   /* ------------------------------------------------------------------ *
-   * Band: form — the contact form has no sender yet (the plugin that sends it
-   * is still to be chosen), so nothing leaves the page. Until then a submit only
-   * swaps the button's wording for its data-sent-label and marks the button
-   * data-state="sent". Replace this part when the form is wired.
+   * Band: form — the contact form. Submitting posts it to its receiving form
+   * (createSender). Once that has kept it and sent the notification, the
+   * button's wording is swapped for its data-sent-label and the button is
+   * marked data-state="sent" until the form is touched again, and the form is
+   * emptied. A field the receiving form refuses is marked aria-invalid. The
+   * names of the chosen files are written into [data-file-names].
    * ------------------------------------------------------------------ */
   function initContactForm(band) {
     const form = band.querySelector('form[data-contact-form]');
     if (!form) return;
+
+    const sender = createSender(form);
+    const button = form.querySelector('[type="submit"]');
+    const label = button && button.querySelector('[data-sent-label]');
+    const idleLabel = label ? label.textContent : '';
+    const fileInput = form.querySelector('input[type="file"]');
+    const fileNames = form.querySelector('[data-file-names]');
+
+    const showFiles = () => {
+      if (!fileInput || !fileNames) return;
+      const names = Array.from(fileInput.files || []).map((file) => file.name);
+      fileNames.textContent = names.join(' · ');
+      fileNames.hidden = !names.length;
+    };
+    if (fileInput) fileInput.addEventListener('change', showFiles);
+
+    form.addEventListener('input', (event) => {
+      if (event.target && event.target.removeAttribute) event.target.removeAttribute('aria-invalid');
+      if (button && button.dataset.state === 'sent') {
+        delete button.dataset.state;
+        if (label) label.textContent = idleLabel;
+      }
+    });
+
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      const button = form.querySelector('[type="submit"]');
-      const label = button && button.querySelector('[data-sent-label]');
-      if (!label) return;
-      label.textContent = label.dataset.sentLabel;
-      button.dataset.state = 'sent';
+      sender.send().then((outcome) => {
+        if (!outcome) return;
+        if (!outcome.ok) {
+          const refused = markInvalid(form, outcome.invalid);
+          if (refused) refused.focus();
+          return;
+        }
+        form.reset();
+        showFiles();
+        if (label) label.textContent = label.dataset.sentLabel;
+        if (button) button.dataset.state = 'sent';
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Band: checkout — the shop's checkout (form[data-checkout-form]).
+   * The order beside the form mirrors the cart and follows it; "edit" opens
+   * the header's cart sheet. Submitting checks the form here, then posts it
+   * to the shop's checkout (data-send), which checks it again, creates the
+   * order and answers with where to go: the order-received view. What the
+   * shop refuses is written into the [data-form-status] line and its fields
+   * are marked. An empty cart shows [data-checkout-empty] in the form's place.
+   * ------------------------------------------------------------------ */
+  function initCheckout(band, cart) {
+    const form = band.querySelector('form[data-checkout-form]');
+    if (!form || !cart) return;
+
+    const empty = band.querySelector('[data-checkout-empty]');
+    const list = form.querySelector('[data-checkout-lines]');
+    const template = form.querySelector('template[data-checkout-line]');
+    const subtotalEl = form.querySelector('[data-checkout-subtotal]');
+    const discountRow = form.querySelector('[data-checkout-discount-row]');
+    const discountEl = form.querySelector('[data-checkout-discount]');
+    const totalEl = form.querySelector('[data-checkout-total]');
+    const payEl = form.querySelector('[data-checkout-pay-total]');
+    const statusEl = form.querySelector('[data-form-status]');
+    const button = form.querySelector('[type="submit"]');
+    if (!list || !template || !totalEl) return;
+
+    const idleStatus = statusEl ? statusEl.textContent : '';
+    const setTotal = createOdometer(totalEl);
+    let placed = false;
+    let busy = false;
+
+    cart.onChange((sum) => {
+      // Until the shop's cart has answered, the page keeps what it was printed with.
+      if (placed || !sum.settled) return;
+      const filled = sum.qty > 0;
+      band.dataset.state = filled ? 'filled' : 'empty';
+      form.hidden = !filled;
+      if (empty) empty.hidden = filled;
+      list.textContent = '';
+      cart.lines().forEach((line) => {
+        const item = template.content.firstElementChild.cloneNode(true);
+        item.querySelector('[data-line-name]').textContent = line.name;
+        item.querySelector('[data-line-unit]').textContent = formatSar(line.unit);
+        item.querySelector('[data-line-qty]').textContent = String(line.qty);
+        item.querySelector('[data-line-total]').textContent = formatSar(line.unit * line.qty);
+        list.append(item);
+      });
+      if (subtotalEl) subtotalEl.textContent = formatSar(sum.subtotal);
+      if (discountRow) discountRow.hidden = sum.discount === 0;
+      if (discountEl) discountEl.textContent = formatSar(sum.discount);
+      if (payEl) payEl.textContent = formatSar(sum.total);
+      setTotal(formatSar(sum.total));
+    });
+
+    // "Edit the order": the header's cart sheet is where lines are changed.
+    const edit = form.querySelector('[data-checkout-edit]');
+    const cartBtn = document.getElementById('cart-btn');
+    if (edit && cartBtn) {
+      edit.addEventListener('click', () => {
+        if (cartBtn.getAttribute('aria-expanded') !== 'true') cartBtn.click();
+      });
+    }
+
+    const field = (name) => form.elements.namedItem(name);
+    const mobileEl = field('billing_phone');
+    const mobilePattern = mobileEl && mobileEl.pattern ? new RegExp('^(?:' + mobileEl.pattern + ')$') : null;
+    const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const setInvalid = (el, invalid) => {
+      if (invalid) el.setAttribute('aria-invalid', 'true');
+      else el.removeAttribute('aria-invalid');
+      return invalid;
+    };
+    const checks = [
+      ['billing_first_name', (el) => el.value.trim().length < 2],
+      ['billing_phone', (el) => (mobilePattern ? !mobilePattern.test(el.value.replace(/[\s-]/g, '')) : el.value.trim().length < 6)],
+      ['billing_email', (el) => !EMAIL.test(el.value.trim())],
+      ['terms', (el) => !el.checked],
+    ];
+    checks.forEach(([name, bad]) => {
+      const el = field(name);
+      if (!el) return;
+      // A field marked wrong clears as soon as it is put right.
+      el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => {
+        if (el.getAttribute('aria-invalid') === 'true' && !bad(el)) el.removeAttribute('aria-invalid');
+      });
+    });
+
+    function setStatus(text, isError) {
+      if (!statusEl) return;
+      statusEl.textContent = text;
+      if (isError) statusEl.dataset.state = 'error';
+      else delete statusEl.dataset.state;
+    }
+
+    function setBusy(state) {
+      busy = state;
+      if (!button) return;
+      if (state) button.setAttribute('aria-busy', 'true');
+      else button.removeAttribute('aria-busy');
+    }
+
+    /* What the shop refused: its messages as plain text, and the fields they name. */
+    function refused(result) {
+      const doc = new DOMParser().parseFromString((result && result.messages) || '', 'text/html');
+      const items = Array.from(doc.querySelectorAll('li'));
+      let first = null;
+      items.forEach((item) => {
+        const el = item.dataset.id ? field(item.dataset.id) : null;
+        if (el && el.setAttribute) {
+          setInvalid(el, true);
+          if (!first) first = el;
+        }
+      });
+      const text = (items.length ? items : [doc.body])
+        .map((item) => item.textContent.replace(/\s+/g, ' ').trim())
+        .filter(Boolean)
+        .join(' ');
+      setStatus(text || form.dataset.errorSend || '', true);
+      if (first) first.focus();
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (busy) return;
+      let first = null;
+      checks.forEach(([name, bad]) => {
+        const el = field(name);
+        if (el && setInvalid(el, bad(el)) && !first) first = el;
+      });
+      if (first) {
+        first.focus();
+        return;
+      }
+      if (!cart.totals().qty) return;
+
+      const data = new FormData(form);
+      if (mobileEl) data.set('billing_phone', mobileEl.value.replace(/[\s-]/g, ''));
+      setBusy(true);
+      setStatus(idleStatus, false);
+      fetch(form.dataset.send, { method: 'POST', body: data, credentials: 'same-origin', headers: { Accept: 'application/json' } })
+        .then((response) => response.json())
+        .then((result) => {
+          if (result && result.result === 'success' && result.redirect) {
+            // The shop has the order and has emptied its cart: the browser's copy follows.
+            placed = true;
+            cart.clear();
+            window.location.href = result.redirect;
+            return;
+          }
+          if (result && result.reload) {
+            window.location.reload();
+            return;
+          }
+          refused(result);
+          setBusy(false);
+        })
+        .catch(() => {
+          setStatus(form.dataset.errorSend || '', true);
+          setBusy(false);
+        });
     });
   }
 
@@ -1970,6 +2841,11 @@
     initDrawer();
     const cart = initCart();
     initPackageCards(cart);
+    initOrderBar(cart);
+    initRails();
+    initMediaViewer();
+    bandsOf('shelves').forEach(initGroupBar);
+    bandsOf('checkout').forEach((band) => initCheckout(band, cart));
     initPackageSpotlight();
     initSolutionPanels();
     initCountUps();

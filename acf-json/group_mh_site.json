@@ -69,6 +69,43 @@
             "return_format": "array"
         },
         {
+            "key": "field_mh_site_legal_links",
+            "label": "Links under the copyright line",
+            "name": "legal_links",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "For example the privacy policy and the terms.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "table",
+            "min": 0,
+            "max": 0,
+            "button_label": "Add link",
+            "sub_fields": [
+                {
+                    "key": "field_mh_site_legal_links_link",
+                    "label": "Link",
+                    "name": "link",
+                    "aria-label": "",
+                    "type": "link",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "return_format": "array"
+                }
+            ]
+        },
+        {
             "key": "field_mh_site_tab_2",
             "label": "Facts",
             "name": "",
@@ -704,6 +741,493 @@
             ]
         },
         {
+            "key": "field_mh_site_tab_8",
+            "label": "Services",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_mh_site_services_page",
+            "label": "Services page",
+            "name": "services_page",
+            "aria-label": "",
+            "type": "post_object",
+            "instructions": "The page that lists every service. A service page’s path leads back to it.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "post_type": [
+                "page"
+            ],
+            "return_format": "id",
+            "multiple": 0,
+            "allow_null": 1,
+            "ui": 1
+        },
+        {
+            "key": "field_mh_site_service_groups",
+            "label": "Service groups",
+            "name": "service_groups",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "In the order the services page shows them. A group without services is left out.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "min": 0,
+            "max": 0,
+            "button_label": "Add group",
+            "collapsed": "field_mh_site_service_groups_name",
+            "sub_fields": [
+                {
+                    "key": "field_mh_site_service_groups_key",
+                    "label": "Key",
+                    "name": "key",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "Short Latin name: a service picks its group by it, and it names the group’s place on the services page (#g-key).",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "20",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_service_groups_name",
+                    "label": "Name",
+                    "name": "name",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "40",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_service_groups_tone",
+                    "label": "Background",
+                    "name": "tone",
+                    "aria-label": "",
+                    "type": "select",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "40",
+                        "class": "",
+                        "id": ""
+                    },
+                    "choices": {
+                        "sand": "Sand",
+                        "canvas": "Canvas",
+                        "forest": "Forest",
+                        "mustard": "Mustard"
+                    },
+                    "default_value": "sand",
+                    "allow_null": 0,
+                    "multiple": 0,
+                    "ui": 0,
+                    "return_format": "value"
+                },
+                {
+                    "key": "field_mh_site_service_groups_line",
+                    "label": "Line",
+                    "name": "line",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_service_groups_video",
+                    "label": "Video",
+                    "name": "video",
+                    "aria-label": "",
+                    "type": "file",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "40",
+                        "class": "",
+                        "id": ""
+                    },
+                    "return_format": "id",
+                    "library": "all",
+                    "mime_types": "mp4,webm"
+                },
+                {
+                    "key": "field_mh_site_service_groups_poster",
+                    "label": "Poster frame",
+                    "name": "poster",
+                    "aria-label": "",
+                    "type": "image",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "40",
+                        "class": "",
+                        "id": ""
+                    },
+                    "return_format": "id",
+                    "preview_size": "medium",
+                    "library": "all"
+                },
+                {
+                    "key": "field_mh_site_service_groups_poster_at",
+                    "label": "Poster time (s)",
+                    "name": "poster_at",
+                    "aria-label": "",
+                    "type": "number",
+                    "instructions": "Only when the poster is not the clip's first frame.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "20",
+                        "class": "",
+                        "id": ""
+                    },
+                    "step": "any"
+                }
+            ]
+        },
+        {
+            "key": "field_mh_site_service_page",
+            "label": "Wording of a service page",
+            "name": "service_page",
+            "aria-label": "",
+            "type": "group",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "sub_fields": [
+                {
+                    "key": "field_mh_site_service_page_consult_label",
+                    "label": "Hero: second link",
+                    "name": "consult_label",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "Leads to the order form at the foot of the page.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_service_page_samples_heading",
+                    "label": "Samples: heading",
+                    "name": "samples_heading",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "40",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_service_page_samples_text",
+                    "label": "Samples: line",
+                    "name": "samples_text",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "60",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_service_page_packages_heading",
+                    "label": "Packages: heading",
+                    "name": "packages_heading",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_service_page_menu_heading",
+                    "label": "Single services: heading",
+                    "name": "menu_heading",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_service_page_menu_heading_alone",
+                    "label": "Single services: heading on a page without packages",
+                    "name": "menu_heading_alone",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_service_page_reasons_heading",
+                    "label": "Reasons: heading",
+                    "name": "reasons_heading",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_service_page_cases_heading",
+                    "label": "Case studies: heading",
+                    "name": "cases_heading",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_service_page_cases_result_label",
+                    "label": "Case studies: label of the result",
+                    "name": "cases_result_label",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "30",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_service_page_cases_link_label",
+                    "label": "Case studies: link words",
+                    "name": "cases_link_label",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "35",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_service_page_cases_request_note",
+                    "label": "Case studies: note written into the order form",
+                    "name": "cases_request_note",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "{client} is the case’s client.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "35",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_service_page_faq_heading",
+                    "label": "Questions: heading",
+                    "name": "faq_heading",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "34",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_service_page_faq_text",
+                    "label": "Questions: words before the link",
+                    "name": "faq_text",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "33",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_service_page_faq_link_label",
+                    "label": "Questions: link words",
+                    "name": "faq_link_label",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "33",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_service_page_related_heading",
+                    "label": "Related services: heading",
+                    "name": "related_heading",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_service_page_closer_heading_1",
+                    "label": "Closing heading: first line",
+                    "name": "closer_heading_1",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "For a service that has none of its own.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_service_page_closer_heading_2",
+                    "label": "Closing heading: second line",
+                    "name": "closer_heading_2",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_service_page_closer_text",
+                    "label": "Closing line",
+                    "name": "closer_text",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_site_service_page_closer_button",
+                    "label": "Closing button",
+                    "name": "closer_button",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    }
+                }
+            ]
+        },
+        {
             "key": "field_mh_site_tab_4",
             "label": "Cart",
             "name": "",
@@ -814,6 +1338,28 @@
             },
             "layout": "block",
             "sub_fields": [
+                {
+                    "key": "field_mh_site_request_sender",
+                    "label": "Receiving form",
+                    "name": "sender",
+                    "aria-label": "",
+                    "type": "post_object",
+                    "instructions": "The form of the form plugin that receives what is sent: it validates, keeps the entry and sends the notification. Empty: the form cannot send.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "post_type": [
+                        "wpcf7_contact_form"
+                    ],
+                    "return_format": "id",
+                    "multiple": 0,
+                    "allow_null": 1,
+                    "ui": 1
+                },
                 {
                     "key": "field_mh_site_request_title",
                     "label": "Title",
@@ -1186,5 +1732,5 @@
     "active": true,
     "description": "Facts, brand parts and the request form, shared by every page.",
     "show_in_rest": 0,
-    "modified": 1798014288
+    "modified": 1798098923
 }

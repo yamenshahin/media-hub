@@ -64,3 +64,8 @@
     border-radius: 0;
   }
 }
+
+/* Outside the layers on purpose: the heading's two lines touched at the text utility's own line height. */
+[data-band="network"] h2 {
+  line-height: 1.45;
+}
