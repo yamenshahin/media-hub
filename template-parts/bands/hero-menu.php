@@ -11,7 +11,7 @@
  * page without one it spotlights its package instead); a row without one opens the request form.
  *
  * $args: see inc/bands.php. Fields: headline, lead, button (link), menu_label, menu_hint,
- * rows[] (title, turnaround, outcome, package, price_text, request_type, request_note), facts[] (text).
+ * rows[] (title, turnaround, outcome, services, price_text, request_type, request_note), facts[] (text).
  */
 
 if (!defined('ABSPATH')) {
@@ -60,11 +60,13 @@ $bird = '<svg class="mh-need-row__bird" viewBox="0 0 40 18" fill="currentColor" 
 				<nav class="mh-need-menu divide-y divide-ink/15 border-y border-ink/15" aria-label="<?php echo esc_attr(mh_text($band['menu_label'] ?? '')); ?>">
 					<?php foreach ($rows as $i => $row): ?>
 						<?php
-						$package = mh_package($row['package'] ?? 0);
-						if ($package && $panels_id !== '') {
+						// A row stands for some services: it shows the lowest "from" among them, never a typed price.
+						$services = array_values(array_filter((array) ($row['services'] ?? []), 'is_string'));
+						$lowest = mh_services_from($services);
+						if ($lowest !== null && $panels_id !== '') {
 							$link = 'href="#' . esc_attr($panels_id) . '" data-open-panel="' . ($i + 1) . '"';
-						} elseif ($package) {
-							$link = mh_action_attrs(['action' => 'package', 'package' => $package['id']]);
+						} elseif ($lowest !== null) {
+							$link = mh_services_link($services);
 						} else {
 							$link = mh_action_attrs(['action' => 'request', 'request_type' => $row['request_type'] ?? '', 'request_note' => $row['request_note'] ?? '']);
 						}
@@ -75,9 +77,9 @@ $bird = '<svg class="mh-need-row__bird" viewBox="0 0 40 18" fill="currentColor" 
 								<?php echo $bird; // phpcs:ignore WordPress.Security.EscapeOutput ?>
 								<span class="mh-need-row__title font-title-md text-title-md"><span class="tabular-nums"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span> <?php echo esc_html(mh_text($row['title'])); ?></span>
 							</span>
-							<?php if ($package): ?>
+							<?php if ($lowest !== null): ?>
 								<?php /* translators: %s: price with currency */ ?>
-								<span class="mh-need-row__price shrink-0 font-label-lg text-label-lg tabular-nums"><?php echo esc_html(sprintf(__('From %s', 'media-hub'), mh_price($package['price_from']))); ?></span>
+								<span class="mh-need-row__price shrink-0 font-label-lg text-label-lg tabular-nums"><?php echo esc_html(sprintf(__('From %s', 'media-hub'), mh_price($lowest))); ?></span>
 							<?php else: ?>
 								<span class="mh-need-row__price shrink-0 font-label-lg text-label-lg"><?php echo esc_html(mh_text($row['price_text'] ?? '')); ?></span>
 							<?php endif; ?>

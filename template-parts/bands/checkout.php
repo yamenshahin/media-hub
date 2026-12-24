@@ -178,7 +178,7 @@ if (mh_shop_is_received()):
 						<dl class="mh-summary__totals">
 							<div><dt><?php esc_html_e('Subtotal', 'media-hub'); ?></dt><dd><span><?php echo esc_html(mh_amount($order['subtotal'])); ?></span> <?php echo esc_html($currency); ?></dd></div>
 							<?php if ($order['discount'] > 0): ?>
-								<div><dt><?php echo esc_html($discount_label); ?></dt><dd><span><?php echo esc_html(mh_amount($order['discount'])); ?></span>− <?php echo esc_html($currency); ?></dd></div>
+								<div><dt><?php echo esc_html($order['discount_label']); ?></dt><dd><span><?php echo esc_html(mh_amount($order['discount'])); ?></span>− <?php echo esc_html($currency); ?></dd></div>
 							<?php endif; ?>
 							<div class="mh-summary__total"><dt><?php esc_html_e('Total', 'media-hub'); ?></dt><dd><span><?php echo esc_html(mh_amount($order['total'])); ?></span> <span class="mh-summary__unit"><?php echo esc_html($currency); ?></span></dd></div>
 						</dl>
@@ -268,7 +268,7 @@ if (mh_shop_is_pay()):
 							<dl class="mh-summary__totals">
 								<div><dt><?php esc_html_e('Subtotal', 'media-hub'); ?></dt><dd><span><?php echo esc_html(mh_amount($order['subtotal'])); ?></span> <?php echo esc_html($currency); ?></dd></div>
 								<?php if ($order['discount'] > 0): ?>
-									<div><dt><?php echo esc_html($discount_label); ?></dt><dd><span><?php echo esc_html(mh_amount($order['discount'])); ?></span>− <?php echo esc_html($currency); ?></dd></div>
+									<div><dt><?php echo esc_html($order['discount_label']); ?></dt><dd><span><?php echo esc_html(mh_amount($order['discount'])); ?></span>− <?php echo esc_html($currency); ?></dd></div>
 								<?php endif; ?>
 								<div class="mh-summary__total"><dt><?php esc_html_e('Total', 'media-hub'); ?></dt><dd><span><?php echo esc_html(mh_amount($order['total'])); ?></span> <span class="mh-summary__unit"><?php echo esc_html($currency); ?></span></dd></div>
 							</dl>
@@ -374,7 +374,7 @@ $optional = '<span class="font-label-md text-label-md text-on-surface-variant">'
 					</template>
 					<dl class="mh-summary__totals">
 						<div><dt><?php esc_html_e('Subtotal', 'media-hub'); ?></dt><dd><span data-checkout-subtotal><?php echo esc_html(mh_amount($cart['subtotal'])); ?></span> <?php echo esc_html($currency); ?></dd></div>
-						<div data-checkout-discount-row<?php echo $cart['discount'] > 0 ? '' : ' hidden'; ?>><dt><?php echo esc_html($discount_label); ?></dt><dd><span data-checkout-discount><?php echo esc_html(mh_amount($cart['discount'])); ?></span>− <?php echo esc_html($currency); ?></dd></div>
+						<div data-checkout-discount-row<?php echo $cart['discount'] > 0 ? '' : ' hidden'; ?>><dt data-checkout-discount-label data-label="<?php echo esc_attr($discount_label); ?>"><?php echo esc_html($cart['discount_label']); ?></dt><dd><span data-checkout-discount><?php echo esc_html(mh_amount($cart['discount'])); ?></span>− <?php echo esc_html($currency); ?></dd></div>
 						<div class="mh-summary__total"><dt><?php esc_html_e('Total', 'media-hub'); ?></dt><dd><span data-checkout-total><?php echo esc_html(mh_amount($cart['total'])); ?></span> <span class="mh-summary__unit"><?php echo esc_html($currency); ?></span></dd></div>
 					</dl>
 					<?php if ($t('summary_note') !== ''): ?>

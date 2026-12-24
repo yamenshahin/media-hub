@@ -59,7 +59,8 @@ $first = $platforms[0] ?? ['name' => '', 'audience' => ''];
 
 			<div class="divide-y border-y <?php echo $console ? 'divide-on-tertiary/20 border-on-tertiary/20' : 'divide-on-tertiary/15 border-on-tertiary/15'; ?> lg:col-span-7">
 				<?php foreach ($platforms as $i => $platform): ?>
-					<?php $link = $platform['package'] ? mh_action_attrs(['action' => 'package', 'package' => $platform['package']['id']]) : 'href="' . esc_url(mh_band_url('packages')) . '"'; ?>
+					<?php // The row leads to the page's packages band and lights the card of its platform's service, when the page has one. ?>
+					<?php $link = mh_services_link($platform['service'] !== '' ? [$platform['service']] : []); ?>
 					<div class="mh-row flex flex-wrap items-center justify-between gap-x-4 gap-y-2 <?php echo $console ? 'px-2 py-3.5' : 'px-3 py-4'; ?>" data-active="<?php echo $i === 0 ? 'true' : 'false'; ?>"
 						data-spot-shift="<?php echo esc_attr($shifts[$i % count($shifts)]); ?>" data-spot-hue="<?php echo esc_attr($hues[$i % count($hues)]); ?>">
 						<div class="flex min-w-0 flex-col gap-0.5">
@@ -69,7 +70,7 @@ $first = $platforms[0] ?? ['name' => '', 'audience' => ''];
 						<?php if ($console): ?>
 							<?php
 							/* translators: 1: booking label, 2: price with currency */
-							$label = $platform['price_from'] > 0 ? sprintf(__('%1$s from %2$s', 'media-hub'), $pill_label, mh_price($platform['price_from'])) : $pill_label;
+							$label = $platform['from'] !== null ? sprintf(__('%1$s from %2$s', 'media-hub'), $pill_label, mh_price($platform['from'])) : $pill_label;
 							$pill = $platform['featured'] ? 'bg-secondary-fixed text-on-secondary-fixed hover:bg-secondary-fixed-dim' : 'bg-primary-container text-on-primary hover:bg-primary';
 							?>
 							<div class="flex items-center gap-3">

@@ -41,7 +41,8 @@ $added = __('Added ✓', 'media-hub');
 		<div class="lg:col-span-8">
 			<ol class="mh-menu">
 				<?php foreach ($service['items'] as $i => $item): ?>
-					<li class="pkg-card mh-item" data-pkg-id="<?php echo esc_attr($item['id']); ?>" data-unit-price="<?php echo esc_attr($item['price']); ?>"<?php echo mh_shop_product_attr($item['id']); // phpcs:ignore WordPress.Security.EscapeOutput ?>>
+					<?php $on_offer = isset($item['now']) && $item['now'] < $item['price']; ?>
+					<li class="pkg-card mh-item" data-pkg-id="<?php echo esc_attr($item['id']); ?>" data-unit-price="<?php echo esc_attr($item['price']); ?>"<?php echo $on_offer ? ' data-price-now="' . esc_attr($item['now']) . '"' : ''; ?><?php echo mh_shop_product_attr($item['id']); // phpcs:ignore WordPress.Security.EscapeOutput ?>>
 						<span class="mh-item__no" aria-hidden="true"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span>
 						<div class="mh-item__text">
 							<h3 class="pkg-name font-headline-sm text-headline-sm text-ink"><?php echo esc_html(mh_service_text($item['name'], $service)); ?></h3>
@@ -50,7 +51,7 @@ $added = __('Added ✓', 'media-hub');
 								<p class="mh-item__includes"><?php echo esc_html(mh_service_text(implode(' · ', $item['includes']), $service)); ?></p>
 							<?php endif; ?>
 						</div>
-						<p class="mh-item__price"><span class="pkg-price"><?php echo esc_html(mh_amount($item['price'])); ?></span><span class="mh-item__unit"><?php echo esc_html($currency); ?></span><?php if ($item['unit'] !== ''): ?><span class="mh-item__per"><?php echo esc_html(mh_text($item['unit'])); ?></span><?php endif; ?><span class="pkg-price-was mh-item__was" data-active="false" aria-hidden="true"><span class="pkg-price-was__value"></span></span></p>
+						<p class="mh-item__price"><span class="pkg-price"><?php echo esc_html(mh_amount($on_offer ? $item['now'] : $item['price'])); ?></span><span class="mh-item__unit"><?php echo esc_html($currency); ?></span><?php if ($item['unit'] !== ''): ?><span class="mh-item__per"><?php echo esc_html(mh_text($item['unit'])); ?></span><?php endif; ?><span class="pkg-price-was mh-item__was" data-active="<?php echo $on_offer ? 'true' : 'false'; ?>"<?php echo $on_offer ? '' : ' aria-hidden="true"'; ?>><span class="pkg-price-was__value"><?php echo $on_offer ? esc_html(mh_amount($item['price'])) : ''; ?></span></span><?php if ($on_offer): ?><span class="mh-item__until"><?php echo esc_html(mh_offer_line($item['until'])); ?></span><?php endif; ?></p>
 						<div class="mh-item__qty" role="group" aria-label="<?php esc_attr_e('Quantity', 'media-hub'); ?>">
 							<button class="qty-minus" type="button" aria-label="<?php esc_attr_e('Decrease quantity', 'media-hub'); ?>">−</button>
 							<span class="qty-val" aria-live="polite">1</span>

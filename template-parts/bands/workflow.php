@@ -26,11 +26,21 @@ $t = static fn(string $chapter, string $key): string => mh_text($band[$chapter][
 $chapters = ['cart', 'brief', 'review', 'publish', 'report'];
 $accents = ['text-primary-container', 'text-brass', 'text-tertiary', 'text-primary-container', 'text-brass'];
 
-// Scene 1: the packages picked for it, and what they cost together under the cart's bundle rule.
-$cart_packages = mh_packages($band['cart']['packages'] ?? []);
-$cart_prices = array_column($cart_packages, 'price');
+// Scene 1: a sample order. Its rows are the ones picked for it or, when none is picked, the first three cards of
+// this page's packages band, so the scene cannot disagree with the cards. Its total follows the cart's own rule:
+// the normal prices, less the larger of what the offers save (a row's own, or this page's) and what the bundle
+// rule saves.
+$cart_rows = mh_buyables($band['cart']['rows'] ?? []);
+if (!$cart_rows) {
+	$cart_rows = array_slice(array_column(mh_page_cards(), 'row'), 0, 3);
+}
+$cart_prices = array_column($cart_rows, 'price');
 $rule = mh_bundle_rule();
-$bundled = $rule && count($cart_packages) >= $rule['min'];
+$page_offer = mh_page_offer();
+$cart_offers = array_sum($cart_prices) - array_sum(array_map(static fn($row) => mh_card_price($row, $page_offer)['price'], $cart_rows));
+$cart_bundle = array_sum($cart_prices) - mh_bundle_total($cart_prices);
+$bundled = $cart_bundle > 0 && $cart_bundle > $cart_offers;
+$cart_total = array_sum($cart_prices) - max($cart_offers, $cart_bundle);
 // Scene 2: the choices of the third answer. Scene 4: the platforms. Scene 5: the link rows.
 $picks = array_values(array_filter((array) ($band['brief']['picks'] ?? []), static fn($pick) => is_array($pick) && !empty($pick['text'])));
 // Scene 4: the platforms the band picked, in its own order; when it picked none, the ones of the network.
@@ -69,17 +79,19 @@ $added = _x('Added ✓', 'short label in a demo scene', 'media-hub');
 						<div class="mh-mock">
 							<div class="mh-mock__win">
 								<ul class="flex flex-col gap-2 p-4">
-									<?php foreach ($cart_packages as $n => $package): ?>
-										<li class="mh-mock__row" data-seq-step="<?php echo (int) $n + 1; ?>"><span class="font-label-lg text-label-lg text-ink"><?php echo esc_html($package['short_name']); ?></span><span class="ms-auto font-label-md text-label-md text-on-surface-variant tabular-nums"><?php echo esc_html(mh_price($package['price'])); ?></span><span class="mh-mock__btn mh-swap"><?php echo $swap($add, $added); // phpcs:ignore WordPress.Security.EscapeOutput ?></span></li>
+									<?php foreach ($cart_rows as $n => $package): ?>
+										<li class="mh-mock__row" data-seq-step="<?php echo (int) $n + 1; ?>"><span class="font-label-lg text-label-lg text-ink"><?php echo esc_html($package['name']); ?></span><span class="ms-auto font-label-md text-label-md text-on-surface-variant tabular-nums"><?php echo esc_html(mh_price($package['price'])); ?></span><span class="mh-mock__btn mh-swap"><?php echo $swap($add, $added); // phpcs:ignore WordPress.Security.EscapeOutput ?></span></li>
 									<?php endforeach; ?>
 								</ul>
-								<div class="mh-seq-fade flex flex-wrap items-center justify-between gap-3 px-4 pb-4" data-seq-step="<?php echo count($cart_packages) + 1; ?>">
+								<div class="mh-seq-fade flex flex-wrap items-center justify-between gap-3 px-4 pb-4" data-seq-step="<?php echo count($cart_rows) + 1; ?>">
 									<?php if ($bundled): ?>
 										<?php /* translators: 1: discount in percent, 2: number of services */ ?>
-										<span class="bg-mustard px-2.5 py-1 font-label-md text-label-md text-ink tabular-nums"><?php echo esc_html(sprintf(__('%1$s%% off %2$s services', 'media-hub'), mh_amount($rule['rate']), count($cart_packages))); ?></span>
+										<span class="bg-mustard px-2.5 py-1 font-label-md text-label-md text-ink tabular-nums"><?php echo esc_html(sprintf(__('%1$s%% off %2$s services', 'media-hub'), mh_amount($rule['rate']), count($cart_rows))); ?></span>
+									<?php elseif ($cart_offers > 0): ?>
+										<span class="bg-mustard px-2.5 py-1 font-label-md text-label-md text-ink tabular-nums"><?php esc_html_e('Offer discount', 'media-hub'); ?></span>
 									<?php endif; ?>
 									<?php /* translators: %s: price with currency */ ?>
-									<span class="font-title-md text-title-md text-ink tabular-nums"><?php echo esc_html(sprintf(__('Total %s', 'media-hub'), mh_price(mh_bundle_total($cart_prices)))); ?></span>
+									<span class="font-title-md text-title-md text-ink tabular-nums"><?php echo esc_html(sprintf(__('Total %s', 'media-hub'), mh_price($cart_total))); ?></span>
 								</div>
 								<div class="mh-mock__bar"><span><?php echo esc_html($t('cart', 'bar_title')); ?></span><span class="mh-mock__cart"><?php echo esc_html(_x('Cart', 'short label in a demo scene', 'media-hub')); ?></span></div>
 							</div>

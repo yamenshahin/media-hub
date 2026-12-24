@@ -68,10 +68,12 @@ $styles = [
 				<?php
 				[$colours, $faint, $ground, $check, $button] = $styles[$i % count($styles)];
 				$body_id = $id . '-panel-' . ($i + 1);
-				$package = mh_package($panel['package'] ?? 0);
+				// The panel stands for some services: it shows the lowest "from" among them, never a typed price.
+				$services = array_values(array_filter((array) ($panel['services'] ?? []), 'is_string'));
+				$lowest = mh_services_from($services);
 				/* translators: %s: price with currency */
-				$from = $package ? sprintf(__('From %s', 'media-hub'), mh_price($package['price_from'])) : '';
-				$link = $package ? mh_action_attrs(['action' => 'package', 'package' => $package['id']]) : '';
+				$from = $lowest !== null ? sprintf(__('From %s', 'media-hub'), mh_price($lowest)) : '';
+				$link = $lowest !== null ? mh_services_link($services) : '';
 				$lines = array_values(array_filter(array_column((array) ($panel['checks'] ?? []), 'text')));
 				?>
 				<article class="mh-panel <?php echo esc_attr($colours); ?>" data-panel="<?php echo (int) $i + 1; ?>" data-open="false">
@@ -108,7 +110,7 @@ $styles = [
 							<?php endif; ?>
 						</div>
 					</div>
-					<?php if ($package): ?>
+					<?php if ($lowest !== null): ?>
 						<div class="mt-auto pt-4">
 							<div class="mh-panel__foot">
 								<div class="mh-panel__foot-row mh-panel__foot-row--closed">

@@ -33,7 +33,6 @@ $hero_id = $args['id'] . '-hero';
 $tones = ['emerald', 'mustard', 'forest', 'stone'];
 $fills = ['bg-primary', 'bg-stone', 'bg-tertiary', 'bg-mustard']; // the reel slot's ground while its poster loads
 $inline_ratios = ['aspect-video', 'aspect-square', 'aspect-square', 'aspect-square'];
-$packages_url = mh_band_url('packages');
 // The hero step's icon: the flat bird over two falling chevrons.
 $hero_icon = '<g class="mh-ico-float"><use href="#mh-bird" x="6" y="6" width="36" height="16.2" fill="#057338"/></g><path class="mh-ico-blink [--i:0]" d="M17 28l7 6 7-6" fill="none" stroke="#B38A38" stroke-width="3"/><path class="mh-ico-blink [--i:1]" d="M17 36l7 6 7-6" fill="none" stroke="#B38A38" stroke-width="3"/>';
 
@@ -94,7 +93,9 @@ $icons = [
 				<section id="<?php echo esc_attr($args['id']); ?>" aria-label="<?php esc_attr_e('Solutions', 'media-hub'); ?>">
 					<?php foreach ($steps as $i => $step): ?>
 						<?php
-						$package = mh_package($step['package'] ?? 0);
+						// The step stands for some services: it shows the lowest "from" among them, never a typed price.
+						$services = array_values(array_filter((array) ($step['services'] ?? []), 'is_string'));
+						$from = mh_services_from($services);
 						$checks = array_filter(array_column((array) ($step['checks'] ?? []), 'text'));
 						?>
 						<article class="mh-story__step" data-story-step data-step-tone="<?php echo esc_attr($tones[$i % count($tones)]); ?>">
@@ -110,12 +111,12 @@ $icons = [
 									<?php endforeach; ?>
 								</ul>
 							<?php endif; ?>
-							<?php if ($package && !empty($step['button_label'])): ?>
+							<?php if ($from !== null && !empty($step['button_label'])): ?>
 								<div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-									<?php // The button scrolls to the packages band and pulses this package's block (data-pkg-spot). ?>
-									<a class="mh-spark mh-story__cta inline-flex items-center gap-2.5 px-7 py-3.5 font-label-lg text-label-lg" href="<?php echo esc_url($packages_url); ?>" data-pkg-spot="<?php echo esc_attr($package['slug']); ?>"><span><?php echo esc_html(mh_text($step['button_label'])); ?></span><span aria-hidden="true"><?php echo esc_html(mh_arrow()); ?></span></a>
+									<?php // The button scrolls to the packages band and pulses the card that sells one of the step's services (data-pkg-spot). ?>
+									<a class="mh-spark mh-story__cta inline-flex items-center gap-2.5 px-7 py-3.5 font-label-lg text-label-lg" <?php echo mh_services_link($services); // phpcs:ignore WordPress.Security.EscapeOutput ?>><span><?php echo esc_html(mh_text($step['button_label'])); ?></span><span aria-hidden="true"><?php echo esc_html(mh_arrow()); ?></span></a>
 									<?php /* translators: %s: price with currency */ ?>
-									<span class="font-title-md text-title-md tabular-nums"><?php echo esc_html(sprintf(__('From %s', 'media-hub'), mh_price($package['price_from']))); ?></span>
+									<span class="font-title-md text-title-md tabular-nums"><?php echo esc_html(sprintf(__('From %s', 'media-hub'), mh_price($from))); ?></span>
 								</div>
 							<?php endif; ?>
 						</article>

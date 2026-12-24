@@ -54,3 +54,23 @@
     filter: drop-shadow(0 0 6px color-mix(in srgb, currentColor calc(var(--awake) * 55%), transparent));
   }
 }
+
+/* While an offer runs: the offer price, the normal price struck through beside it (as the package blocks of a
+   service page strike theirs), and the offer's last day as a small line under them. */
+.mh-pkg__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.625rem;
+}
+.mh-pkg__was {
+  font-size: 1rem;
+  opacity: 0.55;
+}
+.mh-pkg__until {
+  flex-basis: 100%;
+  font-family: var(--font-label-md);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  opacity: 0.75;
+}

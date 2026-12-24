@@ -52,7 +52,7 @@ $zoom = mh_zoom_button();
 					<p class="text-ink tabular-nums">
 						<span class="pkg-name block font-title-md text-title-md text-ink"><?php echo esc_html($lead['name']); ?></span>
 						<span class="mt-1 flex items-baseline gap-2">
-							<span class="font-display-lg text-[3rem] leading-none font-bold tracking-[-0.02em] lg:text-[4rem]"><?php echo esc_html(mh_amount($lead['price'])); ?></span>
+							<span class="font-display-lg text-[3rem] leading-none font-bold tracking-[-0.02em] lg:text-[4rem]"><?php echo esc_html(mh_amount($lead['now'])); ?></span>
 							<span class="font-title-md text-title-md"><?php echo esc_html(mh_site('currency')); ?></span>
 						</span>
 					</p>

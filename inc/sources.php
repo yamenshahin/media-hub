@@ -51,8 +51,8 @@ function mh_expert($id): ?array
 
 /**
  * Every platform and department entered under Site facts, in the order of that list: key, name, audience, line,
- * link, mark and bird (attachment IDs), followers, views, accounts[] (label, url), linked package (array or null),
- * "from" price, featured, in_network.
+ * link, mark and bird (attachment IDs), followers, views, accounts[] (label, url), service (the slug of the service
+ * that sells it, or ''), from (that service's "from" price, or null), featured, in_network.
  */
 function mh_platform_rows(): array
 {
@@ -84,8 +84,8 @@ function mh_platform_rows(): array
 			'followers' => (string) ($row['followers'] ?? ''),
 			'views' => (string) ($row['views'] ?? ''),
 			'accounts' => $accounts,
-			'package' => mh_package($row['package'] ?? 0),
-			'price_from' => (float) ($row['price_from'] ?? 0),
+			'service' => (string) ($row['service'] ?? ''),
+			'from' => mh_services_from([(string) ($row['service'] ?? '')]),
 			'featured' => !empty($row['featured']),
 			'in_network' => $in_network === null || $in_network === '' || (bool) $in_network,
 		];
@@ -169,16 +169,17 @@ function mh_awards(): array
 /**
  * Attributes of a link that reaches into another band: its href plus the hooks the script reads.
  *
- * $action: action (package | request | band), package (ID), request_note, request_type (key of a request type;
- * empty = the form's default), band (anchor of a band on the page).
+ * $action: action (package | request | band), package (the cart ID of a buyable row: the link goes to the page's
+ * packages band and lights that row's card), request_note, request_type (key of a request type; empty = the form's
+ * default), band (anchor of a band on the page).
  */
 function mh_action_attrs($action): string
 {
 	$action = is_array($action) ? $action : [];
 	$kind = $action['action'] ?? (!empty($action['package']) ? 'package' : 'request');
 
-	if ($kind === 'package' && ($package = mh_package($action['package'] ?? 0))) {
-		return 'href="' . esc_url(mh_band_url('packages')) . '" data-pkg-spot="' . esc_attr($package['slug']) . '"';
+	if ($kind === 'package' && ($row = mh_buyable($action['package'] ?? ''))) {
+		return 'href="' . esc_url(mh_band_url('packages')) . '" data-pkg-spot="' . esc_attr($row['id']) . '"';
 	}
 	if ($kind === 'band' && !empty($action['band'])) {
 		return 'href="#' . esc_attr(ltrim((string) $action['band'], '#')) . '"';

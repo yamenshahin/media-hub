@@ -1,0 +1,53 @@
+{
+    "key": "group_mh_page_offer",
+    "title": "Page offer",
+    "fields": [
+        {
+            "key": "field_mh_page_offer",
+            "label": "Offer",
+            "name": "offer",
+            "aria-label": "",
+            "type": "post_object",
+            "instructions": "A coupon of the shop's, with an end date. While it can be used, the cards of this page's packages band show the offer price, the normal price struck through and the last day, and adding a card from this page takes the offer along. Saving the page limits the coupon to the rows the cards pick. Empty, ended or used up: nothing shows and nothing is taken off.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "post_type": [
+                "shop_coupon"
+            ],
+            "post_status": [
+                "publish"
+            ],
+            "taxonomy": "",
+            "return_format": "id",
+            "multiple": 0,
+            "allow_null": 1,
+            "ui": 1,
+            "bidirectional": 0,
+            "bidirectional_target": []
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "page"
+            }
+        ]
+    ],
+    "menu_order": 6,
+    "position": "side",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "One campaign offer for the page: a coupon with an end date, limited to the rows its cards pick.",
+    "show_in_rest": 0,
+    "modified": 1798118664
+}

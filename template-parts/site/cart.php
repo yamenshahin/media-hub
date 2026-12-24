@@ -56,9 +56,10 @@ $line_button = 'flex size-6 items-center justify-center bg-surface-container-low
 			<span><?php esc_html_e('Subtotal', 'media-hub'); ?></span>
 			<span class="tabular-nums"><span id="mini-cart-subtotal">0</span> <?php echo esc_html($currency); ?></span>
 		</div>
-		<?php if ($rule): ?>
+		<?php // One discount line: the bundle rule's, or an offer's when it is the larger (the shop names it). ?>
+		<?php if ($rule || mh_shop_ready()): ?>
 			<div class="flex items-center justify-between gap-3 font-label-lg text-label-lg text-primary-container" id="mini-cart-discount-row" hidden>
-				<span><?php echo esc_html($discount_label); ?></span>
+				<span id="mini-cart-discount-label" data-label="<?php echo esc_attr($discount_label); ?>"><?php echo esc_html($discount_label); ?></span>
 				<span class="tabular-nums"><span id="mini-cart-discount">0</span>− <?php echo esc_html($currency); ?></span>
 			</div>
 			<p class="bg-mustard px-3 py-1.5 font-label-md text-label-md text-ink" id="mini-cart-hint"

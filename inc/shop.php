@@ -6,14 +6,15 @@
  * own checkout band; the shop plugin keeps the cart itself, takes the order and the payment. Nothing of the plugin's
  * catalogue is shown: a visitor only ever sees a service page.
  *
- * - Products. Everything that can be added to an order (a service's packages, single services and second group, and
- *   the packages of the packages band) is mirrored as a hidden, virtual product whose SKU is the row's cart ID and
- *   whose price is the row's. Prices are still entered once, on the service or the package: saving it updates its
- *   products (mh_shop_sync_service(), mh_shop_sync_package()). A product has no page of its own: its address leads
- *   to its service page, and products stay out of search and sitemaps.
- * - Cart. The script reads and writes the plugin's cart through its Store API (assets/js/site.js, "Cart"). The
- *   bundle discount of Site facts is applied to the plugin's totals as a negative fee, by the same sum the script
- *   shows.
+ * - Products. Everything that can be added to an order (a service's packages, single services and second group)
+ *   is mirrored as a hidden, virtual product whose SKU is the row's cart ID and whose price is the row's. Prices are
+ *   still entered once, on the service: saving it updates its products (mh_shop_sync_service()). A row's offer price
+ *   and dates become the product's scheduled sale. A product has no page of its own: its address leads to its
+ *   service page, and products stay out of search and sitemaps.
+ * - Cart. The script reads and writes the plugin's cart through its Store API (assets/js/site.js, "Cart"). A line
+ *   is always charged at its normal price and the cart gets one discount line (mh_shop_discount()): the larger of
+ *   what its offers save (a row's own offer; a page's offer, which is a coupon of the plugin's picked up by adding
+ *   from that page) and what the bundle rule of Site facts saves. They never add up.
  * - Checkout. The checkout band posts its own form to the plugin's checkout, which validates, creates the order and
  *   hands it to the payment method; the order-received view reads the order back. A payment method may send the
  *   buyer away to pay: the band follows where the method points, shows a payment that failed when the buyer comes
@@ -68,9 +69,10 @@ function mh_shop_product_attr(string $cart_id): string
  * Creates or updates the hidden product behind one buyable row.
  *
  * $name: as an order shows it (the service's name with the row's); $short: as the cart shows it (the row's name);
- * $source: the service or package it mirrors.
+ * $source: the service it mirrors; $offer: the row's offer (['price', 'from', 'to'], dates as Y-m-d or ''), which
+ * becomes the product's scheduled sale, from the first moment of its first day to the last of its last.
  */
-function mh_shop_put_product(string $cart_id, string $name, string $short, float $price, int $source): int
+function mh_shop_put_product(string $cart_id, string $name, string $short, float $price, int $source, ?array $offer = null): int
 {
 	if (!mh_shop_ready() || $cart_id === '' || $price <= 0) {
 		return 0;
@@ -83,7 +85,9 @@ function mh_shop_put_product(string $cart_id, string $name, string $short, float
 	$product->set_name($name);
 	$product->set_sku($cart_id);
 	$product->set_regular_price((string) $price);
-	$product->set_sale_price('');
+	$product->set_sale_price($offer ? (string) $offer['price'] : '');
+	$product->set_date_on_sale_from($offer && $offer['from'] !== '' ? $offer['from'] . ' 00:00:00' : '');
+	$product->set_date_on_sale_to($offer && $offer['to'] !== '' ? $offer['to'] . ' 23:59:59' : '');
 	$product->set_virtual(true);
 	$product->set_catalog_visibility('hidden');
 	$product->set_reviews_allowed(false);
@@ -122,30 +126,48 @@ function mh_shop_sync_service(int $service_id): void
 	if ($service) {
 		foreach (array_merge($service['packages'], $service['items'], $service['extras']) as $row) {
 			$short = mh_service_text($row['name'], $service);
-			$kept[] = mh_shop_put_product($row['id'], $service['name'] . ': ' . $short, $short, (float) $row['price'], $service_id);
+			$kept[] = mh_shop_put_product($row['id'], $service['name'] . ': ' . $short, $short, (float) $row['price'], $service_id, $row['offer'] ?? null);
 		}
 	}
 	mh_shop_retire_products($service_id, array_filter($kept));
 }
 
-/** Mirrors a package (the packages band) as a product. */
-function mh_shop_sync_package(int $package_id): void
+/**
+ * Ties a page's offer to the page: the coupon picked on it is limited to the products of the rows its cards pick
+ * (every page that carries the same coupon adds its own), and marked as an offer of the theme's, so the cart counts
+ * it in the one discount line. A page whose cards pick nothing leaves the coupon alone.
+ */
+function mh_shop_sync_offer(int $page_id): void
 {
-	if (!mh_shop_ready()) {
+	$coupon_id = mh_shop_ready() && function_exists('get_field') ? (int) get_field('offer', $page_id) : 0;
+	if (!$coupon_id || get_post_type($coupon_id) !== 'shop_coupon') {
 		return;
 	}
-	$package = mh_package($package_id);
-	$kept = $package ? [mh_shop_put_product($package['slug'], $package['name'], $package['name'], (float) $package['price'], $package_id)] : [];
-	mh_shop_retire_products($package_id, array_filter($kept));
+	$products = [];
+	foreach (get_posts(['post_type' => 'page', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => 'offer', 'meta_value' => $coupon_id]) as $id) {
+		foreach (mh_page_cards((int) $id) as $card) {
+			$product = mh_shop_product_id($card['row']['id']);
+			if ($product) {
+				$products[$product] = $product;
+			}
+		}
+	}
+	if (!$products) {
+		return;
+	}
+	$coupon = new WC_Coupon($coupon_id);
+	$coupon->set_product_ids(array_values($products));
+	$coupon->update_meta_data('_mh_offer', '1');
+	$coupon->save();
 }
 
-// Saving a service or a package in the admin updates its products.
+// Saving a service in the admin updates its products; saving a page ties its offer to its cards.
 add_action('acf/save_post', function ($post_id) {
 	$type = is_numeric($post_id) ? get_post_type((int) $post_id) : '';
 	if ($type === 'mh_service') {
 		mh_shop_sync_service((int) $post_id);
-	} elseif ($type === 'mh_package') {
-		mh_shop_sync_package((int) $post_id);
+	} elseif ($type === 'page') {
+		mh_shop_sync_offer((int) $post_id);
 	}
 }, 20);
 
@@ -216,23 +238,91 @@ function mh_shop_discount_label(): string
 	return sprintf(__('Multi-service discount (%s%%)', 'media-hub'), $rate);
 }
 
-// The bundle rule of Site facts, applied to the shop's totals by the sum the cart sheet shows: from the unit count
-// that earns it, the rate off the subtotal, rounded.
-add_action('woocommerce_cart_calculate_fees', function ($cart) {
-	$rule = mh_bundle_rule();
-	if (!$rule || !is_object($cart)) {
-		return;
+/** The offers a cart has picked up and can still use: the applied coupons that are page offers and have not ended. */
+function mh_shop_cart_offers($cart): array
+{
+	$offers = [];
+	foreach (is_object($cart) ? (array) $cart->get_applied_coupons() : [] as $code) {
+		$coupon = new WC_Coupon($code);
+		$expires = $coupon->get_date_expires();
+		if (
+			$coupon->get_id()
+			&& $coupon->get_meta('_mh_offer')
+			&& in_array($coupon->get_discount_type(), ['percent', 'fixed_product'], true)
+			&& $coupon->get_product_ids()
+			&& !($expires && $expires->getTimestamp() <= time())
+		) {
+			$offers[] = $coupon;
+		}
 	}
+
+	return $offers;
+}
+
+/**
+ * The one discount a cart gets: ['amount', 'label', 'kind' (offer | bundle | '')].
+ *
+ * Two sums are worked out on the normal prices and the larger one wins; they never add up:
+ * - what the offers save: for each line, the larger of its row's own offer (the product's sale, while it runs) and
+ *   a page's offer the buyer picked up that covers it, times the units;
+ * - what the bundle rule saves: from the unit count that earns it, the rate off the normal subtotal, rounded.
+ */
+function mh_shop_discount($cart): array
+{
+	$none = ['amount' => 0.0, 'label' => '', 'kind' => ''];
+	if (!is_object($cart)) {
+		return $none;
+	}
+	$offers = mh_shop_cart_offers($cart);
 	$units = 0;
+	$normal = 0.0;
+	$saved = 0.0;
 	foreach ($cart->get_cart() as $item) {
-		$units += (int) $item['quantity'];
+		$product = $item['data'] ?? null;
+		if (!is_object($product)) {
+			continue;
+		}
+		$qty = (int) $item['quantity'];
+		$price = (float) $product->get_regular_price('edit');
+		$units += $qty;
+		$normal += $price * $qty;
+		$off = $product->is_on_sale('edit') ? max(0.0, $price - (float) $product->get_sale_price('edit')) : 0.0;
+		foreach ($offers as $coupon) {
+			if (in_array($product->get_id(), array_map('intval', $coupon->get_product_ids()), true)) {
+				$off = max($off, $coupon->get_discount_type() === 'percent' ? round($price * (float) $coupon->get_amount() / 100) : min($price, (float) $coupon->get_amount()));
+			}
+		}
+		$saved += $off * $qty;
 	}
-	if ($units < $rule['min']) {
-		return;
+	$rule = mh_bundle_rule();
+	$bundle = $rule && $units >= $rule['min'] ? round($normal * $rule['rate'] / 100) : 0.0;
+	$saved = round($saved);
+	if ($saved <= 0 && $bundle <= 0) {
+		return $none;
 	}
-	$discount = round((float) $cart->get_subtotal() * $rule['rate'] / 100);
-	if ($discount > 0) {
-		$cart->add_fee(mh_shop_discount_label(), -$discount, false);
+
+	return $saved >= $bundle
+		? ['amount' => (float) $saved, 'label' => __('Offer discount', 'media-hub'), 'kind' => 'offer']
+		: ['amount' => (float) $bundle, 'label' => mh_shop_discount_label(), 'kind' => 'bundle'];
+}
+
+// A mirrored product is always charged at its normal price: what its offer takes off is part of the cart's one
+// discount line, never a lower line price as well. This runs after the plugin's own handling of a scheduled sale
+// (which would hand out the sale price here), and it reads the dates as they are now, so an offer ends on time.
+add_filter('woocommerce_product_get_price', function ($price, $product) {
+	return is_object($product) && $product->get_meta('_mh_source') ? $product->get_regular_price('edit') : $price;
+}, 1000, 2);
+
+// A page's offer takes nothing off by itself: it is counted in the one discount line instead.
+add_filter('woocommerce_coupon_get_discount_amount', function ($discount, $discounting_amount, $cart_item, $single, $coupon) {
+	return is_object($coupon) && $coupon->get_meta('_mh_offer') ? 0 : $discount;
+}, 20, 5);
+
+// The one discount line, on the shop's totals (the cart sheet, the checkout and the order read it from there).
+add_action('woocommerce_cart_calculate_fees', function ($cart) {
+	$discount = mh_shop_discount($cart);
+	if ($discount['amount'] > 0) {
+		$cart->add_fee($discount['label'], -$discount['amount'], false);
 	}
 });
 
@@ -241,6 +331,24 @@ add_action('init', function () {
 	if (!function_exists('woocommerce_store_api_register_endpoint_data')) {
 		return;
 	}
+	// The cart's one discount, with its name, for the sheet, the order bar and the checkout.
+	woocommerce_store_api_register_endpoint_data([
+		'endpoint' => 'cart',
+		'namespace' => 'media-hub',
+		'data_callback' => static function () {
+			$discount = mh_shop_discount(WC()->cart);
+
+			return ['discount' => (float) $discount['amount'], 'label' => (string) $discount['label'], 'kind' => (string) $discount['kind']];
+		},
+		'schema_callback' => static function () {
+			return [
+				'discount' => ['description' => 'The cart\'s one discount.', 'type' => 'number', 'context' => ['view', 'edit'], 'readonly' => true],
+				'label' => ['description' => 'The name of that discount.', 'type' => 'string', 'context' => ['view', 'edit'], 'readonly' => true],
+				'kind' => ['description' => 'offer, bundle, or empty.', 'type' => 'string', 'context' => ['view', 'edit'], 'readonly' => true],
+			];
+		},
+		'schema_type' => ARRAY_A,
+	]);
 	woocommerce_store_api_register_endpoint_data([
 		'endpoint' => 'cart-item',
 		'namespace' => 'media-hub',
@@ -268,11 +376,11 @@ function mh_shop_short_name($product): string
 	return $short !== '' ? $short : (string) $product->get_name();
 }
 
-/** The cart as the checkout band first prints it: lines (name, unit, qty, total), subtotal, discount, total. */
+/** The cart as the checkout band first prints it: lines (name, unit, qty, total), subtotal, discount and its name, total. */
 function mh_shop_cart(): array
 {
 	$cart = mh_shop_ready() && WC()->cart ? WC()->cart : null;
-	$out = ['lines' => [], 'subtotal' => 0.0, 'discount' => 0.0, 'total' => 0.0];
+	$out = ['lines' => [], 'subtotal' => 0.0, 'discount' => 0.0, 'discount_label' => mh_shop_discount_label(), 'total' => 0.0];
 	if (!$cart) {
 		return $out;
 	}
@@ -284,6 +392,10 @@ function mh_shop_cart(): array
 	}
 	$out['subtotal'] = (float) $cart->get_subtotal();
 	$out['discount'] = max(0.0, -(float) $cart->get_fee_total());
+	$discount = mh_shop_discount($cart);
+	if ($discount['label'] !== '') {
+		$out['discount_label'] = $discount['label'];
+	}
 	$out['total'] = (float) $cart->get_total('edit');
 
 	return $out;
@@ -414,8 +526,12 @@ function mh_shop_order_data($order): array
 		$lines[] = ['name' => $product ? mh_shop_short_name($product) : $item->get_name(), 'unit' => $total / $qty, 'qty' => $qty, 'total' => $total];
 	}
 	$discount = 0.0;
+	$discount_label = '';
 	foreach ($order->get_fees() as $fee) {
-		$discount += max(0.0, -(float) $fee->get_total());
+		if ((float) $fee->get_total() < 0) {
+			$discount += -(float) $fee->get_total();
+			$discount_label = $discount_label !== '' ? $discount_label : (string) $fee->get_name();
+		}
 	}
 
 	return [
@@ -424,6 +540,7 @@ function mh_shop_order_data($order): array
 		'lines' => $lines,
 		'subtotal' => (float) $order->get_subtotal(),
 		'discount' => $discount,
+		'discount_label' => $discount_label !== '' ? $discount_label : mh_shop_discount_label(),
 		'total' => (float) $order->get_total(),
 		'name' => trim($order->get_billing_first_name() . ' ' . $order->get_billing_last_name()),
 		'company' => (string) $order->get_billing_company(),

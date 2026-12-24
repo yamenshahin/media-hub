@@ -383,6 +383,7 @@
     const subtotalEl = document.getElementById('mini-cart-subtotal');
     const discountRow = document.getElementById('mini-cart-discount-row');
     const discountEl = document.getElementById('mini-cart-discount');
+    const discountLabel = document.getElementById('mini-cart-discount-label');
     const hintEl = document.getElementById('mini-cart-hint');
     const totalEl = document.getElementById('mini-cart-total');
     const checkout = document.getElementById('mini-cart-checkout');
@@ -400,6 +401,8 @@
       id: api ? card.dataset.productId || '' : card.dataset.pkgId,
       name: (card.querySelector('.pkg-name') || card).textContent.trim(),
       unit: Number(card.dataset.unitPrice) || 0,
+      /* The page's offer this block carries (a coupon of the shop's), taken along when it is added. */
+      offer: card.dataset.offer || '',
     });
 
     /* [{ id, name, unit, qty }] */
@@ -444,12 +447,20 @@
 
     /* settled: false while a shop's cart has not answered yet (the lines shown are the browser's copy). */
     let settled = !api;
+    /* The shop's own word on the cart's one discount ({ amount, label, kind }) and the offers it holds. A shop gives
+     * the larger of what the offers save and what the bundle rule saves, so only its answer is final; until it
+     * comes (and without a shop) the bundle rule is worked out here. */
+    let shopDiscount = null;
+    let waiting = 0; // calls to the shop sent or queued and not yet answered
+    const coupons = [];
 
     function totals() {
       const qty = lines.reduce((sum, line) => sum + line.qty, 0);
       const subtotal = lines.reduce((sum, line) => sum + line.unit * line.qty, 0);
-      const discount = bundleMin && qty >= bundleMin ? Math.round(subtotal * bundleRate) : 0;
-      return { qty, subtotal, discount, total: subtotal - discount, settled };
+      const known = api && settled && waiting === 0 ? shopDiscount : null;
+      const estimate = bundleMin && qty >= bundleMin ? Math.round(subtotal * bundleRate) : 0;
+      const discount = known ? known.amount : estimate;
+      return { qty, subtotal, discount, total: subtotal - discount, settled, label: known ? known.label : '', kind: known ? known.kind : estimate ? 'bundle' : '' };
     }
 
     const setTotal = hasSheet ? createOdometer(totalEl) : null;
@@ -502,6 +513,7 @@
       if (subtotalEl) subtotalEl.textContent = formatSar(sum.subtotal);
       if (discountRow) discountRow.hidden = sum.discount === 0;
       if (discountEl) discountEl.textContent = formatSar(sum.discount);
+      if (discountLabel) discountLabel.textContent = sum.label || discountLabel.dataset.label || '';
       if (hintEl) {
         // Nudge towards the bundle while the cart is 1 or 2 units short of it.
         const missing = bundleMin - sum.qty;
@@ -522,7 +534,6 @@
 
     /* ---- The shop's cart ---- */
     let nonce = '';
-    let waiting = 0; // calls sent or queued and not yet answered
     let queue = Promise.resolve();
     const keys = {}; // product → the shop's key for its line
 
@@ -531,8 +542,12 @@
       (cart.items || []).forEach((item) => {
         keys[String(item.id)] = item.key;
       });
+      coupons.length = 0;
+      (cart.coupons || []).forEach((coupon) => coupons.push(String(coupon.code || '').toLowerCase()));
       // An answer that is already out of date (more changes are on their way) only teaches the keys.
       if (waiting > 0) return;
+      const own = cart.extensions && cart.extensions['media-hub'];
+      shopDiscount = own ? { amount: Number(own.discount) || 0, label: String(own.label || ''), kind: String(own.kind || '') } : null;
       lines.length = 0;
       (cart.items || []).forEach((item) => {
         const own = item.extensions && item.extensions['media-hub'];
@@ -652,6 +667,11 @@
         render();
         popBadge();
         shop('/add-item', { id: Number(item.id), quantity: qty });
+        // Added from a page that carries an offer: the cart takes the offer along (once).
+        if (api && item.offer) {
+          const code = String(item.offer);
+          shop('/apply-coupon', () => (coupons.indexOf(code.toLowerCase()) < 0 ? { code } : null));
+        }
         return true;
       },
       /* A copy of the lines, and the totals, for the checkout band. */
@@ -687,7 +707,9 @@
    * counter (.qty-minus / .qty-val / .qty-plus, the rows of a service's menu)
    * adds that many units, and its price (.pkg-price) follows the counter and
    * takes the cart's bundle discount from the unit count that earns it; a
-   * block without one adds one unit.
+   * block without one adds one unit. A row whose offer runs (data-price-now)
+   * shows whichever is lower, as the cart will charge: its offer price for
+   * that many units, or the bundle discount on its normal price.
    * ------------------------------------------------------------------ */
   function initPackageCards(cart) {
     const cards = Array.from(document.querySelectorAll('.pkg-card'));
@@ -696,6 +718,7 @@
 
     cards.forEach((card) => {
       const unit = Number(card.dataset.unitPrice) || 0;
+      const now = Number(card.dataset.priceNow) || unit;
       const minus = card.querySelector('.qty-minus');
       const plus = card.querySelector('.qty-plus');
       const valEl = card.querySelector('.qty-val');
@@ -713,11 +736,13 @@
 
           const full = unit * value;
           const bundled = bundle.min > 0 && value >= bundle.min;
-          setPrice(formatSar(bundled ? full * (1 - bundle.rate) : full));
+          const shown = Math.min(now * value, bundled ? full * (1 - bundle.rate) : full);
+          const lower = shown < full;
+          setPrice(formatSar(shown));
           if (wasEl && wasValue) {
-            if (bundled) wasValue.textContent = formatSar(full);
-            wasEl.dataset.active = String(bundled);
-            wasEl.setAttribute('aria-hidden', String(!bundled));
+            if (lower) wasValue.textContent = formatSar(full);
+            wasEl.dataset.active = String(lower);
+            wasEl.setAttribute('aria-hidden', String(!lower));
           }
         };
         plus.addEventListener('click', () => setQty(qty() + 1));
@@ -1163,6 +1188,7 @@
     const countEl = bar.querySelector('[data-order-count]');
     const totalEl = bar.querySelector('[data-order-total]');
     const noteEl = bar.querySelector('[data-order-note]');
+    let noteBundle = null; // the note's own wording, for the bundle discount
     const review = bar.querySelector('[data-order-review]');
     const setTotal = totalEl ? createOdometer(totalEl) : null;
 
@@ -1170,7 +1196,11 @@
       bar.dataset.state = sum.qty > 0 ? 'filled' : 'empty';
       if (countEl) countEl.textContent = String(sum.qty);
       if (setTotal) setTotal(formatSar(sum.total));
-      if (noteEl) noteEl.hidden = sum.discount === 0;
+      if (noteEl) {
+        noteEl.hidden = sum.discount === 0;
+        if (noteBundle === null) noteBundle = noteEl.textContent;
+        noteEl.textContent = sum.kind === 'offer' && noteEl.dataset.noteOffer ? noteEl.dataset.noteOffer : noteBundle;
+      }
     });
 
     if (review) {
@@ -2743,6 +2773,7 @@
     const subtotalEl = form.querySelector('[data-checkout-subtotal]');
     const discountRow = form.querySelector('[data-checkout-discount-row]');
     const discountEl = form.querySelector('[data-checkout-discount]');
+    const discountLabel = form.querySelector('[data-checkout-discount-label]');
     const totalEl = form.querySelector('[data-checkout-total]');
     const payEl = form.querySelector('[data-checkout-pay-total]');
     const statusEl = form.querySelector('[data-form-status]');
@@ -2773,6 +2804,7 @@
       if (subtotalEl) subtotalEl.textContent = formatSar(sum.subtotal);
       if (discountRow) discountRow.hidden = sum.discount === 0;
       if (discountEl) discountEl.textContent = formatSar(sum.discount);
+      if (discountLabel && sum.discount) discountLabel.textContent = sum.label || discountLabel.dataset.label || '';
       if (payEl) payEl.textContent = formatSar(sum.total);
       setTotal(formatSar(sum.total));
     });

@@ -163,3 +163,13 @@
     }
   }
 }
+
+/* The last day of a single service's offer: a small line under its price. */
+.mh-item__until {
+  flex-basis: 100%;
+  font-family: var(--font-label-md);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.5;
+  opacity: 0.75;
+}

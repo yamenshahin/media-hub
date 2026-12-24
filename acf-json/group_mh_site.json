@@ -420,12 +420,12 @@
                     "default_value": 0
                 },
                 {
-                    "key": "field_mh_site_platforms_package",
-                    "label": "Linked package",
-                    "name": "package",
+                    "key": "field_mh_site_platforms_service",
+                    "label": "Service",
+                    "name": "service",
                     "aria-label": "",
-                    "type": "post_object",
-                    "instructions": "",
+                    "type": "select",
+                    "instructions": "The service that sells this platform. The network band shows its \"from\" price in the booking label.",
                     "required": 0,
                     "conditional_logic": 0,
                     "wrapper": {
@@ -433,28 +433,15 @@
                         "class": "",
                         "id": ""
                     },
-                    "post_type": [
-                        "mh_package"
-                    ],
-                    "return_format": "id",
-                    "multiple": 0,
+                    "choices": {},
+                    "default_value": false,
                     "allow_null": 1,
-                    "ui": 1
-                },
-                {
-                    "key": "field_mh_site_platforms_price_from",
-                    "label": "\"From\" price",
-                    "name": "price_from",
-                    "aria-label": "",
-                    "type": "number",
-                    "instructions": "",
-                    "required": 0,
-                    "conditional_logic": 0,
-                    "wrapper": {
-                        "width": "20",
-                        "class": "",
-                        "id": ""
-                    }
+                    "multiple": 0,
+                    "ui": 1,
+                    "ajax": 0,
+                    "return_format": "value",
+                    "placeholder": "",
+                    "parent_repeater": "field_mh_site_platforms"
                 },
                 {
                     "key": "field_mh_site_platforms_line",
@@ -1702,5 +1689,5 @@
     "active": true,
     "description": "Facts, brand parts and the request form, shared by every page.",
     "show_in_rest": 0,
-    "modified": 1798108583
+    "modified": 1798118710
 }

@@ -466,3 +466,21 @@ msgstr "وافق على الشروط لإتمام الطلب."
 #: template-parts/bands/checkout.php
 msgid "Place the order"
 msgstr "تأكيد الطلب"
+
+msgid "Offer discount"
+msgstr "خصم العرض"
+
+#. translators: %s: a date, e.g. 31 December 2026
+msgid "Offer ends on %s"
+msgstr "ينتهي العرض في %s"
+
+msgid "Limited-time offer"
+msgstr "عرض لفترة محدودة"
+
+msgid "after the offer discount"
+msgstr "بعد خصم العرض"
+
+#. translators: a date as PHP writes it: j = day, F = month in words, Y = year. Change the order for your language.
+msgctxt "date format"
+msgid "j F Y"
+msgstr "j F Y"

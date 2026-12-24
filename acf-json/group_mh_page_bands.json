@@ -641,12 +641,12 @@
                                     }
                                 },
                                 {
-                                    "key": "field_mh_story_steps_package",
-                                    "label": "Package",
-                                    "name": "package",
+                                    "key": "field_mh_story_steps_services",
+                                    "label": "Services",
+                                    "name": "services",
                                     "aria-label": "",
-                                    "type": "post_object",
-                                    "instructions": "The button leads to this package; its \"from\" price shows beside it.",
+                                    "type": "select",
+                                    "instructions": "The services this block stands for. It shows the lowest \"from\" price among them, and its button lights the page's card that sells one of them.",
                                     "required": 0,
                                     "conditional_logic": 0,
                                     "wrapper": {
@@ -654,13 +654,14 @@
                                         "class": "",
                                         "id": ""
                                     },
-                                    "post_type": [
-                                        "mh_package"
-                                    ],
-                                    "return_format": "id",
-                                    "multiple": 0,
-                                    "allow_null": 1,
-                                    "ui": 1
+                                    "choices": {},
+                                    "default_value": [],
+                                    "allow_null": 0,
+                                    "multiple": 1,
+                                    "ui": 1,
+                                    "ajax": 0,
+                                    "return_format": "value",
+                                    "placeholder": ""
                                 }
                             ]
                         }
@@ -1570,12 +1571,12 @@
                                     "new_lines": ""
                                 },
                                 {
-                                    "key": "field_mh_workflow_cart_packages",
-                                    "label": "Packages in the scene",
-                                    "name": "packages",
+                                    "key": "field_mh_workflow_cart_rows",
+                                    "label": "Rows of the sample order",
+                                    "name": "rows",
                                     "aria-label": "",
-                                    "type": "relationship",
-                                    "instructions": "Names and prices come from the packages; the total follows the cart's bundle rule.",
+                                    "type": "select",
+                                    "instructions": "Rows of services, in order. Empty: the first three cards of this page's packages band. Prices, the bundle discount and the total are worked out.",
                                     "required": 0,
                                     "conditional_logic": 0,
                                     "wrapper": {
@@ -1583,15 +1584,14 @@
                                         "class": "",
                                         "id": ""
                                     },
-                                    "post_type": [
-                                        "mh_package"
-                                    ],
-                                    "return_format": "id",
-                                    "filters": [
-                                        "search"
-                                    ],
-                                    "elements": "",
-                                    "max": 3
+                                    "choices": {},
+                                    "default_value": [],
+                                    "allow_null": 0,
+                                    "multiple": 1,
+                                    "ui": 1,
+                                    "ajax": 0,
+                                    "return_format": "value",
+                                    "placeholder": ""
                                 },
                                 {
                                     "key": "field_mh_workflow_cart_bar_title",
@@ -2410,12 +2410,12 @@
                             "new_lines": ""
                         },
                         {
-                            "key": "field_mh_packages_packages",
-                            "label": "Packages",
-                            "name": "packages",
+                            "key": "field_mh_packages_cards",
+                            "label": "Cards",
+                            "name": "cards",
                             "aria-label": "",
-                            "type": "relationship",
-                            "instructions": "In order: the wide featured block, two blocks side by side, the slim strip.",
+                            "type": "repeater",
+                            "instructions": "In order: the wide featured block, two blocks side by side, the slim strip. A card shows one row of a service: its name, its line and its price are the row's own and are never typed here.",
                             "required": 0,
                             "conditional_logic": 0,
                             "wrapper": {
@@ -2423,16 +2423,54 @@
                                 "class": "",
                                 "id": ""
                             },
-                            "post_type": [
-                                "mh_package"
-                            ],
-                            "return_format": "id",
-                            "filters": [
-                                "search"
-                            ],
-                            "elements": "",
+                            "layout": "table",
                             "min": 1,
-                            "max": 4
+                            "max": 4,
+                            "button_label": "Add card",
+                            "collapsed": "field_mh_packages_cards_row",
+                            "sub_fields": [
+                                {
+                                    "key": "field_mh_packages_cards_row",
+                                    "label": "Row of a service",
+                                    "name": "row",
+                                    "aria-label": "",
+                                    "type": "select",
+                                    "instructions": "A package or a single service. Its button adds this row to the order.",
+                                    "required": 0,
+                                    "conditional_logic": 0,
+                                    "wrapper": {
+                                        "width": "60",
+                                        "class": "",
+                                        "id": ""
+                                    },
+                                    "choices": {},
+                                    "default_value": false,
+                                    "allow_null": 1,
+                                    "multiple": 0,
+                                    "ui": 1,
+                                    "ajax": 0,
+                                    "return_format": "value",
+                                    "placeholder": ""
+                                },
+                                {
+                                    "key": "field_mh_packages_cards_image",
+                                    "label": "Picture",
+                                    "name": "image",
+                                    "aria-label": "",
+                                    "type": "image",
+                                    "instructions": "The strip has none.",
+                                    "required": 0,
+                                    "conditional_logic": 0,
+                                    "wrapper": {
+                                        "width": "40",
+                                        "class": "",
+                                        "id": ""
+                                    },
+                                    "return_format": "id",
+                                    "preview_size": "medium",
+                                    "library": "all"
+                                }
+                            ]
                         }
                     ],
                     "min": "",
@@ -2951,26 +2989,27 @@
                                     }
                                 },
                                 {
-                                    "key": "field_mh_hero_menu_rows_package",
-                                    "label": "Package",
-                                    "name": "package",
+                                    "key": "field_mh_hero_menu_rows_services",
+                                    "label": "Services",
+                                    "name": "services",
                                     "aria-label": "",
-                                    "type": "post_object",
-                                    "instructions": "Its from-price shows on the row; the row opens the matching panel of the panels band.",
+                                    "type": "select",
+                                    "instructions": "The services this block stands for. It shows the lowest \"from\" price among them, and its button lights the page's card that sells one of them.",
                                     "required": 0,
                                     "conditional_logic": 0,
                                     "wrapper": {
-                                        "width": "50",
+                                        "width": "",
                                         "class": "",
                                         "id": ""
                                     },
-                                    "post_type": [
-                                        "mh_package"
-                                    ],
-                                    "return_format": "id",
-                                    "multiple": 0,
-                                    "allow_null": 1,
-                                    "ui": 1
+                                    "choices": {},
+                                    "default_value": [],
+                                    "allow_null": 0,
+                                    "multiple": 1,
+                                    "ui": 1,
+                                    "ajax": 0,
+                                    "return_format": "value",
+                                    "placeholder": ""
                                 },
                                 {
                                     "key": "field_mh_hero_menu_rows_price_text",
@@ -3550,12 +3589,12 @@
                                     ]
                                 },
                                 {
-                                    "key": "field_mh_panels_panels_package",
-                                    "label": "Package",
-                                    "name": "package",
+                                    "key": "field_mh_panels_panels_services",
+                                    "label": "Services",
+                                    "name": "services",
                                     "aria-label": "",
-                                    "type": "post_object",
-                                    "instructions": "The panel shows its from-price and links to it.",
+                                    "type": "select",
+                                    "instructions": "The services this block stands for. It shows the lowest \"from\" price among them, and its button lights the page's card that sells one of them.",
                                     "required": 0,
                                     "conditional_logic": 0,
                                     "wrapper": {
@@ -3563,13 +3602,14 @@
                                         "class": "",
                                         "id": ""
                                     },
-                                    "post_type": [
-                                        "mh_package"
-                                    ],
-                                    "return_format": "id",
-                                    "multiple": 0,
-                                    "allow_null": 1,
-                                    "ui": 1
+                                    "choices": {},
+                                    "default_value": [],
+                                    "allow_null": 0,
+                                    "multiple": 1,
+                                    "ui": 1,
+                                    "ajax": 0,
+                                    "return_format": "value",
+                                    "placeholder": ""
                                 }
                             ]
                         }
@@ -4334,7 +4374,7 @@
                                         "id": ""
                                     },
                                     "choices": {
-                                        "package": "A package",
+                                        "package": "A card of the packages band",
                                         "request": "The request form",
                                         "band": "Another band"
                                     },
@@ -4346,11 +4386,11 @@
                                 },
                                 {
                                     "key": "field_mh_blueprint_nodes_package",
-                                    "label": "Package",
+                                    "label": "Card",
                                     "name": "package",
                                     "aria-label": "",
-                                    "type": "post_object",
-                                    "instructions": "",
+                                    "type": "select",
+                                    "instructions": "The row of a service whose card the link lights in this page's packages band.",
                                     "required": 0,
                                     "conditional_logic": 0,
                                     "wrapper": {
@@ -4358,13 +4398,14 @@
                                         "class": "",
                                         "id": ""
                                     },
-                                    "post_type": [
-                                        "mh_package"
-                                    ],
-                                    "return_format": "id",
-                                    "multiple": 0,
+                                    "choices": {},
+                                    "default_value": false,
                                     "allow_null": 1,
-                                    "ui": 1
+                                    "multiple": 0,
+                                    "ui": 1,
+                                    "ajax": 0,
+                                    "return_format": "value",
+                                    "placeholder": ""
                                 },
                                 {
                                     "key": "field_mh_blueprint_nodes_request_note",
@@ -4659,7 +4700,7 @@
                                         "id": ""
                                     },
                                     "choices": {
-                                        "package": "A package",
+                                        "package": "A card of the packages band",
                                         "request": "The request form",
                                         "band": "Another band"
                                     },
@@ -4671,11 +4712,11 @@
                                 },
                                 {
                                     "key": "field_mh_cases_pair_package",
-                                    "label": "Package",
+                                    "label": "Card",
                                     "name": "package",
                                     "aria-label": "",
-                                    "type": "post_object",
-                                    "instructions": "",
+                                    "type": "select",
+                                    "instructions": "The row of a service whose card the link lights in this page's packages band.",
                                     "required": 0,
                                     "conditional_logic": 0,
                                     "wrapper": {
@@ -4683,13 +4724,14 @@
                                         "class": "",
                                         "id": ""
                                     },
-                                    "post_type": [
-                                        "mh_package"
-                                    ],
-                                    "return_format": "id",
-                                    "multiple": 0,
+                                    "choices": {},
+                                    "default_value": false,
                                     "allow_null": 1,
-                                    "ui": 1
+                                    "multiple": 0,
+                                    "ui": 1,
+                                    "ajax": 0,
+                                    "return_format": "value",
+                                    "placeholder": ""
                                 },
                                 {
                                     "key": "field_mh_cases_pair_request_note",
@@ -8507,5 +8549,5 @@
     "active": true,
     "description": "The bands a page is made of.",
     "show_in_rest": 0,
-    "modified": 1798108583
+    "modified": 1798118710
 }

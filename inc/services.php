@@ -90,10 +90,9 @@ function mh_service($id): ?array
 			'name' => $name,
 			'short_name' => !empty($row['short_name']) ? (string) $row['short_name'] : $name,
 			'for_whom' => (string) ($row['for_whom'] ?? ''),
-			'price' => (float) ($row['price'] ?? 0),
 			'price_before' => (float) ($row['price_before'] ?? 0),
 			'featured' => !empty($row['featured']),
-		];
+		] + mh_row_prices($row);
 	}
 	$rows = [];
 	foreach (mh_rows($f['package_rows'] ?? []) as $row) {
@@ -112,9 +111,8 @@ function mh_service($id): ?array
 			'name' => (string) $row['name'],
 			'sentence' => (string) ($row['sentence'] ?? ''),
 			'includes' => mh_paragraphs($row['includes'] ?? ''),
-			'price' => (float) ($row['price'] ?? 0),
 			'unit' => (string) ($row['unit'] ?? ''),
-		];
+		] + mh_row_prices($row);
 	}
 	$extras = [];
 	foreach (mh_rows($f['extras'] ?? []) as $row) {
@@ -142,12 +140,12 @@ function mh_service($id): ?array
 	$search_title = (string) ($f['search_title'] ?? '');
 	$search_description = (string) ($f['search_description'] ?? '');
 
-	// The "from" price is never typed: it is the lowest price a visitor can buy at. One exception: when the service's
-	// own text says "from {first_service}", the first single service is the service itself and the cheaper rows are
-	// add-ons to it.
-	$prices = array_filter(array_merge(array_column($items, 'price'), array_column($packages, 'price')), static fn($price) => $price > 0);
+	// The "from" price is never typed: it is the lowest price a visitor can buy at today (a row's offer price while its
+	// offer runs). One exception: when the service's own text says "from {first_service}", the first single service is
+	// the service itself and the cheaper rows are add-ons to it.
+	$prices = array_filter(array_merge(array_column($items, 'now'), array_column($packages, 'now')), static fn($price) => $price > 0);
 	$names_first = $items && strpos($headline . $line . $search_title . $search_description, '{first_service}') !== false;
-	$from = !$prices ? null : ($names_first ? $items[0]['price'] : min($prices));
+	$from = !$prices ? null : ($names_first ? $items[0]['now'] : min($prices));
 
 	$shape = ($f['hero_shape'] ?? '') === 'wide' ? 'wide' : 'tall';
 
@@ -181,9 +179,9 @@ function mh_service($id): ?array
 		'questions' => $questions,
 		'closer' => ['heading_1' => (string) ($f['closer_heading_1'] ?? ''), 'heading_2' => (string) ($f['closer_heading_2'] ?? ''), 'text' => (string) ($f['closer_text'] ?? '')],
 		'from' => $from,
-		'package_from' => $packages ? min(array_column($packages, 'price')) : null,
-		'service_from' => $items ? min(array_column($items, 'price')) : null,
-		'first_service' => $items ? $items[0]['price'] : null,
+		'package_from' => $packages ? min(array_column($packages, 'now')) : null,
+		'service_from' => $items ? min(array_column($items, 'now')) : null,
+		'first_service' => $items ? $items[0]['now'] : null,
 	];
 }
 
@@ -382,7 +380,8 @@ function mh_service_bands(int $id): array
  * What a service's hero sells: one named item at its own price, which the hero's button (and the empty order bar's)
  * adds to the order at once. The package marked most requested; the middle package when none is marked; on a
  * service without packages, the single service behind its "from" price. Null for a service sold by quote.
- * ['id' => the item's cart ID, 'name', 'price'].
+ * ['id' => the item's cart ID, 'name', 'price' (normal, what the cart charges before any discount), 'now' (what it
+ * costs today), 'until' (its offer's last day, or '')].
  */
 function mh_service_lead(array $service): ?array
 {
@@ -398,12 +397,12 @@ function mh_service_lead(array $service): ?array
 		$pick = $packages[min(1, count($packages) - 1)];
 	}
 	if ($pick && $pick['price'] > 0) {
-		return ['id' => $pick['id'], 'name' => mh_service_text($pick['name'], $service), 'price' => $pick['price']];
+		return ['id' => $pick['id'], 'name' => mh_service_text($pick['name'], $service), 'price' => $pick['price'], 'now' => $pick['now'], 'until' => $pick['until']];
 	}
 	if ($service['from'] !== null) {
 		foreach ($service['items'] as $item) {
-			if (abs($item['price'] - $service['from']) < 0.005) {
-				return ['id' => $item['id'], 'name' => mh_service_text($item['name'], $service), 'price' => $item['price']];
+			if (abs($item['now'] - $service['from']) < 0.005) {
+				return ['id' => $item['id'], 'name' => mh_service_text($item['name'], $service), 'price' => $item['price'], 'now' => $item['now'], 'until' => $item['until']];
 			}
 		}
 	}

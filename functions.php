@@ -16,9 +16,9 @@ $theme_inc = get_template_directory() . '/inc';
 require_once $theme_inc . '/assets.php';   // the one stylesheet, the one script, fonts, unloaded WordPress styles
 require_once $theme_inc . '/site.php';     // site facts (options page), {placeholders} in band text, strokes and breadcrumbs, prices, menus
 require_once $theme_inc . '/media.php';    // reel slots (poster now, clip when near the screen), pictures
-require_once $theme_inc . '/packages.php'; // packages: the shared source bands and the cart read
 require_once $theme_inc . '/sources.php';  // case studies, experts, platforms and departments, recognitions; links that reach into another band; icons
 require_once $theme_inc . '/services.php'; // services: what is sold, the bands of a service page, the lists of the services page
+require_once $theme_inc . '/prices.php';   // every price a page shows comes from a service's row: buyable rows, "from" prices, offers, the bundle rule
 require_once $theme_inc . '/shop.php';     // the shop behind the cart, when its plugin is active: mirrored products, the cart's totals, the checkout
 require_once $theme_inc . '/forms.php';    // the forms that send: endpoint, hidden fields, spam guard
 require_once $theme_inc . '/bands.php';    // page bands: the layouts, their tones, the loop that renders a page

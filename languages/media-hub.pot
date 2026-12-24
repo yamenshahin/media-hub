@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-24T13:04:47+00:00\n"
+"POT-Creation-Date: 2026-12-24T13:29:39+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: media-hub\n"
@@ -83,24 +83,41 @@ msgstr ""
 msgid "Larger view"
 msgstr ""
 
+#. translators: a date as PHP writes it: j = day, F = month in words, Y = year. Change the order for your language.
+#: inc/prices.php:72
+msgctxt "date format"
+msgid "j F Y"
+msgstr ""
+
+#. translators: %s: a date, e.g. 31 December 2026
+#: inc/prices.php:311
+#, php-format
+msgid "Offer ends on %s"
+msgstr ""
+
+#. translators: %s: a date, e.g. 31 December 2026
+#: inc/prices.php:311
+msgid "Limited-time offer"
+msgstr ""
+
 #. translators: %s: price with its currency, e.g. 1,500 SAR
 #. translators: %s: price with currency
-#: inc/services.php:271
-#: template-parts/bands/hero-menu.php:80
-#: template-parts/bands/panels.php:73
-#: template-parts/bands/story.php:118
+#: inc/services.php:269
+#: template-parts/bands/hero-menu.php:82
+#: template-parts/bands/panels.php:75
+#: template-parts/bands/story.php:119
 #, php-format
 msgid "From %s"
 msgstr ""
 
 #. translators: %s: price with its currency, e.g. 1,500 SAR
-#: inc/services.php:271
+#: inc/services.php:269
 #: template-parts/bands/shelves.php:73
 msgid "By quote"
 msgstr ""
 
 #. translators: %s: number of packages
-#: inc/services.php:282
+#: inc/services.php:280
 #, php-format
 msgid "%s package"
 msgid_plural "%s packages"
@@ -108,7 +125,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of single services
-#: inc/services.php:287
+#: inc/services.php:285
 #, php-format
 msgid "%s single service"
 msgid_plural "%s single services"
@@ -116,7 +133,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of banner sizes
-#: inc/services.php:292
+#: inc/services.php:290
 #, php-format
 msgid "%s banner"
 msgid_plural "%s banners"
@@ -124,39 +141,44 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of services
-#: inc/services.php:305
+#: inc/services.php:303
 #, php-format
 msgid "%s service"
 msgid_plural "%s services"
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/services.php:421
-#: inc/services.php:431
+#: inc/services.php:420
+#: inc/services.php:430
 msgid "Choose your package"
 msgstr ""
 
-#: inc/services.php:424
-#: inc/services.php:434
+#: inc/services.php:423
+#: inc/services.php:433
 msgid "Choose your service"
 msgstr ""
 
-#: inc/services.php:437
+#: inc/services.php:436
 msgid "Request a quote"
 msgstr ""
 
 #. translators: %s: discount in percent
-#: inc/shop.php:216
+#: inc/shop.php:238
 #, php-format
 msgid "Multi-service discount (%s%%)"
 msgstr ""
 
-#: inc/shop.php:309
+#: inc/shop.php:305
+#: template-parts/bands/workflow.php:91
+msgid "Offer discount"
+msgstr ""
+
+#: inc/shop.php:423
 #: template-parts/bands/checkout.php:394
 msgid "Full name"
 msgstr ""
 
-#: inc/shop.php:346
+#: inc/shop.php:460
 msgid "Enter a valid mobile number."
 msgstr ""
 
@@ -254,7 +276,7 @@ msgstr ""
 #: template-parts/bands/checkout.php:183
 #: template-parts/bands/checkout.php:273
 #: template-parts/bands/checkout.php:378
-#: template-parts/site/cart.php:69
+#: template-parts/site/cart.php:70
 msgid "Total"
 msgstr ""
 
@@ -317,7 +339,7 @@ msgid "Your message could not be sent. Check your connection and try again."
 msgstr ""
 
 #: template-parts/bands/hero-offer.php:60
-#: template-parts/bands/tiers.php:58
+#: template-parts/bands/tiers.php:60
 msgid "Added to your order ✓"
 msgstr ""
 
@@ -341,36 +363,36 @@ msgstr ""
 msgid "%1$s%% off automatically from %2$s services up"
 msgstr ""
 
-#: template-parts/bands/menu.php:54
+#: template-parts/bands/menu.php:55
 msgid "Quantity"
 msgstr ""
 
-#: template-parts/bands/menu.php:55
-#: template-parts/site/cart.php:92
+#: template-parts/bands/menu.php:56
+#: template-parts/site/cart.php:93
 msgid "Decrease quantity"
 msgstr ""
 
-#: template-parts/bands/menu.php:57
-#: template-parts/site/cart.php:94
+#: template-parts/bands/menu.php:58
+#: template-parts/site/cart.php:95
 msgid "Increase quantity"
 msgstr ""
 
 #. translators: 1: booking label, 2: price with currency
-#: template-parts/bands/network.php:72
+#: template-parts/bands/network.php:73
 #, php-format
 msgid "%1$s from %2$s"
 msgstr ""
 
-#: template-parts/bands/packages.php:28
-#: template-parts/bands/workflow.php:43
+#: template-parts/bands/packages.php:42
+#: template-parts/bands/workflow.php:53
 msgid "Add to cart"
 msgstr ""
 
-#: template-parts/bands/packages.php:29
+#: template-parts/bands/packages.php:43
 msgid "Added to cart ✓"
 msgstr ""
 
-#: template-parts/bands/panels.php:122
+#: template-parts/bands/panels.php:124
 msgctxt "before \"from <price>\""
 msgid "Starts"
 msgstr ""
@@ -408,7 +430,7 @@ msgctxt "before a price"
 msgid "from"
 msgstr ""
 
-#: template-parts/bands/story.php:94
+#: template-parts/bands/story.php:93
 msgid "Solutions"
 msgstr ""
 
@@ -429,32 +451,32 @@ msgstr ""
 msgid "Most requested"
 msgstr ""
 
-#: template-parts/bands/tiers.php:56
+#: template-parts/bands/tiers.php:58
 msgid "Included"
 msgstr ""
 
-#: template-parts/bands/tiers.php:58
+#: template-parts/bands/tiers.php:60
 msgid "Add the package"
 msgstr ""
 
-#: template-parts/bands/workflow.php:44
+#: template-parts/bands/workflow.php:54
 msgctxt "short label in a demo scene"
 msgid "Added ✓"
 msgstr ""
 
 #. translators: 1: discount in percent, 2: number of services
-#: template-parts/bands/workflow.php:79
+#: template-parts/bands/workflow.php:89
 #, php-format
 msgid "%1$s%% off %2$s services"
 msgstr ""
 
 #. translators: %s: price with currency
-#: template-parts/bands/workflow.php:82
+#: template-parts/bands/workflow.php:94
 #, php-format
 msgid "Total %s"
 msgstr ""
 
-#: template-parts/bands/workflow.php:84
+#: template-parts/bands/workflow.php:96
 msgctxt "short label in a demo scene"
 msgid "Cart"
 msgstr ""
@@ -502,17 +524,22 @@ msgstr ""
 msgid "Your cart is empty. Pick a package to start."
 msgstr ""
 
-#: template-parts/site/cart.php:79
+#: template-parts/site/cart.php:80
 #: template-parts/site/order-bar.php:46
 msgid "Checkout"
 msgstr ""
 
-#: template-parts/site/cart.php:95
+#: template-parts/site/cart.php:96
 msgid "Remove from the cart"
 msgstr ""
 
 #: template-parts/site/order-bar.php:43
 msgid "Review the order"
+msgstr ""
+
+#. translators: %s: discount in percent
+#: template-parts/site/order-bar.php:45
+msgid "after the offer discount"
 msgstr ""
 
 #. translators: %s: discount in percent

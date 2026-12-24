@@ -633,6 +633,57 @@
                     },
                     "ui": 1,
                     "default_value": 0
+                },
+                {
+                    "key": "field_mh_service_packages_offer_price",
+                    "label": "Offer price",
+                    "name": "offer_price",
+                    "aria-label": "",
+                    "type": "number",
+                    "instructions": "For the whole site, while its days hold: shown with the price struck through, and taken off in the cart. Lower than the price. Empty: no offer.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "34",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_service_packages_offer_from",
+                    "label": "Offer: first day",
+                    "name": "offer_from",
+                    "aria-label": "",
+                    "type": "date_picker",
+                    "instructions": "Empty: from today.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "33",
+                        "class": "",
+                        "id": ""
+                    },
+                    "display_format": "d/m/Y",
+                    "return_format": "Y-m-d",
+                    "first_day": 0
+                },
+                {
+                    "key": "field_mh_service_packages_offer_to",
+                    "label": "Offer: last day",
+                    "name": "offer_to",
+                    "aria-label": "",
+                    "type": "date_picker",
+                    "instructions": "Shown under the price. Empty: no end.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "33",
+                        "class": "",
+                        "id": ""
+                    },
+                    "display_format": "d/m/Y",
+                    "return_format": "Y-m-d",
+                    "first_day": 0
                 }
             ]
         },
@@ -877,6 +928,57 @@
                     },
                     "rows": 2,
                     "new_lines": ""
+                },
+                {
+                    "key": "field_mh_service_items_offer_price",
+                    "label": "Offer price",
+                    "name": "offer_price",
+                    "aria-label": "",
+                    "type": "number",
+                    "instructions": "For the whole site, while its days hold: shown with the price struck through, and taken off in the cart. Lower than the price. Empty: no offer.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "34",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_mh_service_items_offer_from",
+                    "label": "Offer: first day",
+                    "name": "offer_from",
+                    "aria-label": "",
+                    "type": "date_picker",
+                    "instructions": "Empty: from today.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "33",
+                        "class": "",
+                        "id": ""
+                    },
+                    "display_format": "d/m/Y",
+                    "return_format": "Y-m-d",
+                    "first_day": 0
+                },
+                {
+                    "key": "field_mh_service_items_offer_to",
+                    "label": "Offer: last day",
+                    "name": "offer_to",
+                    "aria-label": "",
+                    "type": "date_picker",
+                    "instructions": "Shown under the price. Empty: no end.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "33",
+                        "class": "",
+                        "id": ""
+                    },
+                    "display_format": "d/m/Y",
+                    "return_format": "Y-m-d",
+                    "first_day": 0
                 }
             ]
         },
@@ -1362,5 +1464,5 @@
     "active": true,
     "description": "Everything a service page shows. A part left empty is left out of the page.",
     "show_in_rest": 0,
-    "modified": 1798098923
+    "modified": 1798118710
 }

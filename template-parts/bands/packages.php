@@ -3,11 +3,18 @@
  * Band: packages — up to four flat blocks, one button each: a wide featured block, two blocks side by side and
  * one slim strip. The cart starts empty.
  *
- * .pkg-card: cart wiring (data-pkg-id, data-unit-price; the button adds one unit). .mh-pkg: the picture zooms
- * slightly on hover / focus / touch wake, and a link elsewhere on the page can spotlight the block
- * (data-pkg-spot on the link → data-highlight here).
+ * A block shows one buyable row of a service (a package or a single service): its name, its line and its price are
+ * the row's own, never typed here, and its button adds the row's product (inc/prices.php). While an offer runs for
+ * the row, the block shows the offer price, the normal price struck through and the offer's last day: the row's own
+ * offer on every page, or this page's offer (a coupon picked on the page, taken along when the block is added:
+ * data-offer).
  *
- * $args: see inc/bands.php. Fields: heading, note, packages[] (package IDs, in the order of the blocks).
+ * .pkg-card: cart wiring (data-pkg-id, data-unit-price: the normal price, which the cart charges before its one
+ * discount line; the button adds one unit). .mh-pkg: the picture zooms slightly on hover / focus / touch wake, and
+ * a link elsewhere on the page can spotlight the block (data-pkg-spot on the link → data-highlight here).
+ *
+ * $args: see inc/bands.php. Fields: heading, note, cards[] (row: the cart ID of a buyable row; image), in the order
+ * of the blocks.
  */
 
 if (!defined('ABSPATH')) {
@@ -16,7 +23,14 @@ if (!defined('ABSPATH')) {
 
 $band = $args['band'];
 $title_id = $args['id'] . '-title';
-$packages = mh_packages($band['packages'] ?? []);
+$offer = mh_page_offer();
+$packages = [];
+foreach ((array) ($band['cards'] ?? []) as $picked) {
+	$row = is_array($picked) ? mh_buyable($picked['row'] ?? '') : null;
+	if ($row) {
+		$packages[] = $row + ['image' => (int) ($picked['image'] ?? 0), 'shown' => mh_card_price($row, $offer)];
+	}
+}
 if (!$packages) {
 	return;
 }
@@ -28,7 +42,20 @@ $pair = $packages; // what is left sits side by side, 7 / 5
 $add = __('Add to cart', 'media-hub');
 $added = __('Added to cart ✓', 'media-hub');
 $card = static function (array $package): string {
-	return 'data-pkg-id="' . esc_attr($package['slug']) . '" data-unit-price="' . esc_attr($package['price']) . '" data-highlight="false"' . mh_shop_product_attr($package['slug']);
+	return 'data-pkg-id="' . esc_attr($package['id']) . '" data-unit-price="' . esc_attr($package['price']) . '" data-highlight="false"'
+		. ($package['shown']['code'] !== '' ? ' data-offer="' . esc_attr($package['shown']['code']) . '"' : '')
+		. mh_shop_product_attr($package['id']);
+};
+// A block's price. With no offer it is one figure, as before. While an offer runs: the offer price, the normal
+// price struck through, and the offer's last day as a small line under them.
+$price = static function (array $package, string $size): string {
+	$shown = $package['shown'];
+	$figure = '<span class="' . esc_attr($size) . ' tabular-nums">' . esc_html(mh_price($shown['price'])) . '</span>';
+	if ($shown['was'] <= $shown['price']) {
+		return $figure;
+	}
+
+	return '<span class="mh-pkg__price">' . $figure . '<s class="mh-pkg__was tabular-nums">' . esc_html(mh_price($shown['was'])) . '</s><span class="mh-pkg__until tabular-nums">' . esc_html(mh_offer_line($shown['until'])) . '</span></span>';
 };
 $button = 'add-to-cart min-w-[9rem] font-label-lg text-label-lg whitespace-nowrap transition-colors duration-200';
 $pair_cols = ['lg:col-span-7', 'lg:col-span-5'];
@@ -47,10 +74,10 @@ $pair_ratios = ['aspect-video', 'aspect-[4/3]'];
 			<div class="flex flex-col justify-between gap-8 p-8 md:p-12 lg:col-span-7">
 				<div>
 					<h3 class="pkg-name font-headline-md text-headline-md"><?php echo esc_html($featured['name']); ?></h3>
-					<p class="mt-3 max-w-xl font-body-md text-body-md text-on-tertiary/85 tabular-nums"><?php echo esc_html(mh_text($featured['summary'])); ?></p>
+					<p class="mt-3 max-w-xl font-body-md text-body-md text-on-tertiary/85 tabular-nums"><?php echo esc_html($featured['line']); ?></p>
 				</div>
 				<div class="flex flex-wrap items-center justify-between gap-6">
-					<span class="font-headline-lg text-headline-lg tabular-nums"><?php echo esc_html(mh_price($featured['price'])); ?></span>
+					<?php echo $price($featured, 'font-headline-lg text-headline-lg'); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 					<button class="<?php echo esc_attr($button); ?> mh-spark group/add inline-flex items-center justify-center gap-2 bg-primary-container px-7 py-3.5 text-on-primary hover:bg-primary data-[state=added]:bg-brass data-[state=added]:text-ink" type="button" data-added-label="<?php echo esc_attr($added); ?>">
 						<span data-add-label><?php echo esc_html($add); ?></span>
 						<?php echo mh_bird('mh-bird h-3 w-auto shrink-0 text-secondary-fixed group-data-[state=added]/add:text-ink'); // phpcs:ignore WordPress.Security.EscapeOutput ?>
@@ -73,10 +100,10 @@ $pair_ratios = ['aspect-video', 'aspect-[4/3]'];
 						<div class="flex flex-1 flex-col justify-between gap-6 p-8">
 							<div>
 								<h3 class="pkg-name font-headline-sm text-headline-sm text-ink"><?php echo esc_html($package['name']); ?></h3>
-								<p class="mt-2 font-body-md text-body-md text-on-surface-variant tabular-nums"><?php echo esc_html(mh_text($package['summary'])); ?></p>
+								<p class="mt-2 font-body-md text-body-md text-on-surface-variant tabular-nums"><?php echo esc_html($package['line']); ?></p>
 							</div>
 							<div class="flex flex-wrap items-center justify-between gap-4">
-								<span class="font-headline-sm text-headline-sm text-ink tabular-nums"><?php echo esc_html(mh_price($package['price'])); ?></span>
+								<?php echo $price($package, 'font-headline-sm text-headline-sm text-ink'); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 								<button class="<?php echo esc_attr($button); ?> bg-primary-container text-on-primary hover:bg-primary data-[state=added]:bg-forest px-6 py-3" type="button" data-added-label="<?php echo esc_attr($added); ?>"><?php echo esc_html($add); ?></button>
 							</div>
 						</div>
@@ -90,10 +117,10 @@ $pair_ratios = ['aspect-video', 'aspect-[4/3]'];
 			<article class="pkg-card mh-pkg flex flex-col items-start justify-between gap-6 bg-(--mh-tone-inset) p-6 md:flex-row md:items-center md:p-8" <?php echo $card($strip); // phpcs:ignore WordPress.Security.EscapeOutput ?>>
 				<div>
 					<h3 class="pkg-name font-headline-sm text-headline-sm text-ink"><?php echo esc_html($strip['name']); ?></h3>
-					<p class="mt-1 max-w-2xl font-body-md text-body-md text-on-surface-variant tabular-nums"><?php echo esc_html(mh_text($strip['summary'])); ?></p>
+					<p class="mt-1 max-w-2xl font-body-md text-body-md text-on-surface-variant tabular-nums"><?php echo esc_html($strip['line']); ?></p>
 				</div>
 				<div class="flex w-full shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-3 md:w-auto md:justify-end">
-					<span class="font-headline-sm text-headline-sm text-ink tabular-nums"><?php echo esc_html(mh_price($strip['price'])); ?></span>
+					<?php echo $price($strip, 'font-headline-sm text-headline-sm text-ink'); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 					<button class="<?php echo esc_attr($button); ?> bg-ink px-6 py-3 text-surface hover:bg-primary-container data-[state=added]:bg-forest" type="button" data-added-label="<?php echo esc_attr($added); ?>"><?php echo esc_html($add); ?></button>
 				</div>
 			</article>

@@ -50,7 +50,9 @@ $shown = count($packages) > 1 ? 1 : 0;
 					<?php endif; ?>
 					<h3 class="pkg-name font-headline-md text-headline-md"><?php echo esc_html(mh_service_text($package['name'], $service)); ?></h3>
 					<p class="mh-tier__for"><?php echo esc_html(mh_service_text($package['for_whom'], $service)); ?></p>
-					<p class="mh-tier__price"><span class="mh-tier__num"><?php echo esc_html(mh_amount($package['price'])); ?></span><span class="mh-tier__unit"><?php echo esc_html(mh_site('currency')); ?></span><?php if ($package['price_before'] > $package['price']): ?><s class="mh-tier__was"><?php echo esc_html(mh_amount($package['price_before'])); ?></s><?php endif; ?></p>
+					<?php // While the package's offer runs: its offer price, the normal price struck through and the offer's last day. ?>
+					<?php $was = $package['now'] < $package['price'] ? $package['price'] : $package['price_before']; ?>
+					<p class="mh-tier__price"><span class="mh-tier__num"><?php echo esc_html(mh_amount($package['now'])); ?></span><span class="mh-tier__unit"><?php echo esc_html(mh_site('currency')); ?></span><?php if ($was > $package['now']): ?><s class="mh-tier__was"><?php echo esc_html(mh_amount($was)); ?></s><?php endif; ?><?php if ($package['now'] < $package['price']): ?><span class="mh-tier__until"><?php echo esc_html(mh_offer_line($package['until'])); ?></span><?php endif; ?></p>
 					<?php foreach ($rows as $row): ?>
 						<?php $cell = $row['cells'][$i] ?? ''; ?>
 						<p class="mh-tier__row"<?php echo $cell === '' ? ' data-off' : ''; ?>><span><?php echo esc_html(mh_service_text($row['label'], $service)); ?></span><b><?php echo esc_html($cell === '' ? '—' : ($cell === '+' ? __('Included', 'media-hub') : mh_service_text($cell, $service))); ?></b></p>
